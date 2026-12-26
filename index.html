@@ -551,6 +551,30 @@
 
     /* ================= Layout helpers ================= */
     main { flex: 1; padding-block: 24px 40px; }
+
+
+    .fb-row { display: grid; grid-template-columns: 500px minmax(0, 1fr); gap: 20px; align-items: start; margin-top: 18px; }
+    .fb-frame { border-radius: 16px; overflow: hidden; background: #fff; }
+    .fb-side { background: rgba(18,160,92,.06); border: 1px solid rgba(18,160,92,.16); border-radius: 16px; padding: 18px 20px; }
+    .fb-facts { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 14px; }
+    .fb-facts div { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; border-bottom: 1px dashed rgba(255,255,255,.12); padding-bottom: 8px; }
+    .fb-facts b { font-size: .98rem; font-weight: 800; }
+    .fb-facts span { font-size: .78rem; opacity: .65; }
+    @media (max-width: 900px) { .fb-row { grid-template-columns: 1fr; } .fb-frame { max-width: 500px; margin: 0 auto; } }
+    /* ===== تاريخ النادي ===== */
+    .hist-timeline { display: flex; flex-direction: column; gap: 0; margin-top: 14px; position: relative; }
+    .hist-item { position: relative; padding: 0 34px 22px 0; }
+    .hist-item:last-child { padding-bottom: 0; }
+    .hist-item::before { content: ""; position: absolute; right: 9px; top: 6px; bottom: -6px; width: 2px; background: linear-gradient(180deg, rgba(212,175,55,.55), rgba(18,160,92,.25)); }
+    .hist-item:last-child::before { display: none; }
+    .hist-dot { position: absolute; right: 0; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: linear-gradient(135deg, #d4af37, #a8862a); box-shadow: 0 0 0 4px rgba(212,175,55,.16); }
+    .hist-year { font-size: .78rem; font-weight: 800; letter-spacing: .06em; color: #d4af37; }
+    .hist-title { font-size: 1.02rem; font-weight: 800; margin-top: 2px; }
+    .hist-text { font-size: .88rem; line-height: 1.9; opacity: .85; margin-top: 4px; }
+    .hist-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
+    .hist-fact { background: rgba(18,160,92,.07); border: 1px solid rgba(18,160,92,.18); border-radius: 14px; padding: 14px 16px; }
+    .hist-fact b { display: block; font-size: 1.15rem; font-weight: 800; }
+    .hist-fact span { font-size: .78rem; opacity: .7; }
     .tab-panel { display: flex; flex-direction: column; gap: 24px; }
     .tab-panel.enter > * { animation: rise .5s var(--ease) both; }
     .tab-panel.enter > *:nth-child(2) { animation-delay: .06s; }
@@ -675,6 +699,7 @@
           <button data-tab="home" class="nav-tab active"><span class="ico"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5v2a3 3 0 0 0 3 3"/><path d="M16 6h3v2a3 3 0 0 1-3 3"/><path d="M12 13v4"/><path d="M9 20h6"/></svg></span> <span class="full">الرئيسية والنتائج</span><span class="short">الرئيسية</span></button>
           <button data-tab="news" class="nav-tab"><span class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="13" height="14" rx="2"/><path d="M17 9h3v8a2 2 0 0 1-2 2h-1"/><path d="M7.5 9h6M7.5 12h6M7.5 15h3.5"/></svg></span> <span class="full">أخبار النادي</span><span class="short">الأخبار</span></button>
           <button data-tab="members" class="nav-tab"><span class="ico"><svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M12 7.5v9" stroke-dasharray="2 2.4"/></svg></span> <span class="full">الأعضاء و QR</span><span class="short">الأعضاء</span></button>
+          <button data-tab="history" class="nav-tab"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 1-8 8"/><path d="M12 8v4l3 2"/><path d="M4 8v4h4"/></svg></span> <span class="full">تاريخ النادي</span><span class="short">التاريخ</span></button>
           <button data-tab="complaints" class="nav-tab"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></svg></span> <span class="full">الشكاوى والطلبات</span><span class="short">الشكاوى</span>
             <span id="complaints-badge" class="nav-badge">0</span>
           </button>
@@ -817,6 +842,98 @@
       </div>
       <a class="page-ad" data-pagead="news" aria-label="مساحة إعلانية"></a>
       <div id="news-gallery-grid" class="news-grid"></div>
+      <div class="card pad reveal">
+        <div class="row between gap-3" style="flex-wrap:wrap">
+          <div>
+            <p class="eyebrow">Live from Facebook</p>
+            <h2 style="font-size:1.15rem;margin-top:4px">آخر بوستات الصفحة الرسمية</h2>
+            <p class="xs muted" style="margin-top:4px">القسم دا بيتحدّث تلقائي أول ما ينزل بوست جديد على فيسبوك</p>
+          </div>
+          <span class="chip chip-green">تلقائي</span>
+        </div>
+        <div class="fb-row">
+          <div class="fb-frame">
+            <iframe id="fb-feed" src="https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Fprofile.php%3Fid%3D100057460839555&tabs=timeline&width=500&height=650&small_header=true&adapt_container_width=false&hide_cover=false&show_facepile=false" width="500" height="650" style="border:0;overflow:hidden;display:block" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"></iframe>
+          </div>
+          <div class="fb-side">
+            <p class="eyebrow">Page Info</p>
+            <h3 style="font-size:1.05rem;margin-top:4px">نادي المنيا الرياضي — المركز الإعلامي</h3>
+            <p class="xs muted" style="margin-top:6px;line-height:1.9">الصفحة الرسمية لنادي المنيا الرياضي، تأسس عام ١٩٢٨، في قلب مدينة المنيا و له فرع في المنيا الجديدة.</p>
+            <div class="fb-facts">
+              <div><b>١٣٦ ألف</b><span>متابع</span></div>
+              <div><b>+20 86 2362124</b><span>تليفون</span></div>
+              <div><b>١٩٢٨</b><span>سنة التأسيس</span></div>
+            </div>
+            <a class="btn btn-green btn-sm" style="margin-top:14px;display:inline-block" href="https://www.facebook.com/profile.php?id=100057460839555" target="_blank" rel="noopener">افتح الصفحة على فيسبوك</a>
+            <p class="xs muted" style="margin-top:12px;opacity:.65">البوستات اللي جنب بتتحدّث لوحدها أول ما ينزل بوست جديد.</p>
+          </div>
+        </div>
+        </div>
+        </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ============ تاريخ النادي ============ -->
+    <section id="tab-history" class="tab-panel hidden">
+      <div class="card pad reveal row between gap-3" style="flex-wrap:wrap">
+        <div>
+          <p class="eyebrow">Club History</p>
+          <h2 style="font-size:1.3rem;margin-top:4px">تاريخ النادي</h2>
+          <p class="xs muted" style="margin-top:4px">حكاية نادي المنيا الرياضي من ١٩٢٨ لحد النهارده</p>
+        </div>
+        <span class="chip chip-green">منذ ١٩٢٨</span>
+      </div>
+
+      <div class="card pad reveal">
+        <p style="line-height:2.05;font-size:1rem">نادي المنيا الرياضي هو نادٍ مصري لكرة القدم مقره مدينة المنيا، تأسس عام ١٩٢٨، و بيعتبر من الأندية الشعبية في صعيد مصر. بيلعب النادي حاليًا في الدوري المصري الدرجة الثانية ب.</p>
+        <p style="line-height:2.05;font-size:1rem;margin-top:14px">و عاد نادي المنيا للدوري المصري الممتاز بعد غياب ١٥ سنة، بقيادة المدير الفني شديد قناوي.</p>
+      </div>
+
+      <div class="card pad reveal">
+        <p class="eyebrow">Timeline</p>
+        <h2 style="font-size:1.15rem;margin-top:4px">المحطات</h2>
+        <div class="hist-timeline">
+          <div class="hist-item">
+            <span class="hist-dot"></span>
+            <div class="hist-year">١٩٢٨</div>
+            <div class="hist-title">تأسيس النادي</div>
+            <div class="hist-text">تأسس نادي المنيا الرياضي في مدينة المنيا، و بقى واحد من أعرق أندية الصعيد.</div>
+          </div>
+          <div class="hist-item">
+            <span class="hist-dot"></span>
+            <div class="hist-year">عبر السنين</div>
+            <div class="hist-title">نادي له جمهور</div>
+            <div class="hist-text">النادي من الأندية الشعبية في صعيد مصر، و بيخرّج لاعبين وصلوا للمنتخب القومي.</div>
+          </div>
+          <div class="hist-item">
+            <span class="hist-dot"></span>
+            <div class="hist-year">الصعود</div>
+            <div class="hist-title">العودة للدوري الممتاز</div>
+            <div class="hist-text">عاد نادي المنيا للدوري المصري الممتاز بعد غياب ١٥ سنة، بقيادة المدير الفني شديد قناوي.</div>
+          </div>
+          <div class="hist-item">
+            <span class="hist-dot"></span>
+            <div class="hist-year">الآن</div>
+            <div class="hist-title">الدوري المصري الدرجة الثانية ب</div>
+            <div class="hist-text">النادي بيلعب حاليًا في الدرجة الثانية ب، و بيستقبل مبارياته على ستاد المنيا.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card pad reveal">
+        <p class="eyebrow">Facts</p>
+        <h2 style="font-size:1.15rem;margin-top:4px">بطاقة النادي</h2>
+        <div class="hist-facts" style="margin-top:14px">
+          <div class="hist-fact"><b>١٩٢٨</b><span>سنة التأسيس</span></div>
+          <div class="hist-fact"><b>ستاد المنيا</b><span>الملعب</span></div>
+          <div class="hist-fact"><b>٢٠٬٠٠٠</b><span>سعة الملعب</span></div>
+          <div class="hist-fact"><b>الدرجة الثانية ب</b><span>الدوري الحالي</span></div>
+        </div>
+      </div>
+
+      <p class="xs muted reveal" style="opacity:.65">المصدر: ويكيبيديا — نادي المنيا.</p>
     </section>
 
     <!-- ============ 3: الأعضاء و QR ============ -->
@@ -984,10 +1101,12 @@
         <h3 style="font-size:1rem;display:flex;align-items:center;gap:9px"><img class="club-logo-src adm-logo" alt="شعار النادي" />لوحة أدمن الموقع</h3>
         <button id="close-pin-modal" class="btn btn-ghost btn-sm">إغلاق</button>
       </div>
-      <p class="xs muted" style="margin-bottom:12px">أدخل رمز الدخول (الافتراضي: <strong style="color:#5BE3A0">1928</strong>)</p>
-      <form id="admin-pin-form" class="stack gap-3">
-        <input id="admin-pin-input" type="password" inputmode="numeric" required placeholder="رمز PIN" class="input" style="text-align:center;letter-spacing:8px;font-size:1.05rem;font-weight:900" />
-        <button type="submit" class="btn btn-green btn-block">دخول</button>
+      <p class="xs muted" style="margin-bottom:12px">دخول لوحة الإدارة بحساب الأدمن المسجّل في Firebase.</p>
+      <form id="admin-login-form" class="stack gap-3">
+        <input id="admin-email" type="email" required placeholder="admin@elminia.sc" autocomplete="username" class="input" style="direction:ltr;text-align:left" />
+        <input id="admin-password" type="password" required placeholder="كلمة السر" autocomplete="current-password" class="input" style="direction:ltr;text-align:left" />
+        <button id="admin-login-btn" type="submit" class="btn btn-green btn-block">دخول</button>
+        <p id="admin-login-msg" class="xs" style="color:#FF8FA0;min-height:1.1em;margin:0"></p>
       </form>
     </div>
   </div>
@@ -1000,8 +1119,12 @@
           <h3 style="font-size:1rem;color:#5BE3A0;display:flex;align-items:center;gap:9px"><img class="club-logo-src adm-logo" alt="شعار النادي" />إدارة موقع نادي المنيا (الأدمن)</h3>
           <p class="xs muted">نشر أخبار بالصور، إدارة الشكاوى، وتحديث المساحات الإعلانية</p>
         </div>
-        <button id="close-admin-panel" class="btn btn-red btn-sm">إغلاق اللوحة</button>
+        <div class="row gap-2" style="align-items:center;flex:0 0 auto">
+          <button id="admin-signout" type="button" class="btn btn-ghost btn-sm">خروج</button>
+          <button id="close-admin-panel" class="btn btn-red btn-sm">إغلاق اللوحة</button>
+        </div>
       </div>
+      <p id="db-status" class="xs" style="margin-bottom:10px;font-weight:800"></p>
 
       <div class="adm-block">
         <h4>نشر خبر جديد بصورة (يظهر في التبويب الثاني)</h4>
@@ -1113,12 +1236,40 @@
     </div>
   </div>
 
+  <!-- Firebase SDK (compat) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
   <script>
     /* ================= State ================= */
     const DB_KEY = 'el_minia_tabs_official_v2';
     const THEME_KEY = 'el_minia_theme';
-    const ADMIN_PIN = '1928';
     let qrInstance = null;
+
+    /* ================= Firebase ================= */
+    const FIREBASE_CONFIG = {
+      apiKey: 'AIzaSyBChRrwnUnzZrfFcGAWG7hPeFdaSvtVuWU',
+      authDomain: 'elminia-sc.firebaseapp.com',
+      projectId: 'elminia-sc',
+      storageBucket: 'elminia-sc.firebasestorage.app',
+      messagingSenderId: '300873446051',
+      appId: '1:300873446051:web:85fe0c2d0485b8b847c516',
+    };
+    let fbDb = null, fbAuth = null, fbReady = false, fbErr = '';
+    let dbState = 'local';
+    let dbEmpty = { news: false, complaints: false, ads: false, settings: false };
+    let adminUser = null;
+    try {
+      if (!window.firebase || !window.firebase.initializeApp) {
+        fbErr = 'مكتبة Firebase لم تتحمّل';
+      } else {
+        if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+        fbDb = firebase.firestore();
+        fbAuth = firebase.auth();
+        fbReady = true;
+      }
+    } catch (e) { fbErr = (e && (e.code || e.message)) || 'init'; }
 
     const DEFAULT_STATE = {
       activeTab: 'home',
@@ -1184,6 +1335,146 @@
       }
     }
 
+    /* ================= Firestore layer ================= */
+    const errCode = (e) => String((e && (e.code || e.message)) || 'error').replace('FirebaseError: ', '').slice(0, 60);
+    const safe = (p) => p.then((v) => ({ ok: true, v })).catch((e) => ({ ok: false, e }));
+
+    function setDbStatus(mode, msg) {
+      const el = $('db-status');
+      if (!el) return;
+      const map = {
+        firestore: 'متصل بقاعدة البيانات (Firestore) ✓',
+        local: 'وضع محلي — البيانات على هذا الجهاز فقط',
+        loading: 'جاري الاتصال بقاعدة البيانات…',
+      };
+      el.textContent = (map[mode] || mode) + (msg ? ' · ' + msg : '');
+      el.style.color = mode === 'firestore' ? '#5BE3A0' : (mode === 'loading' ? 'var(--muted)' : '#F1D98A');
+    }
+
+    function clean(v) {
+      if (Array.isArray(v)) return v.map(clean);
+      if (v && typeof v === 'object') {
+        const o = {};
+        Object.keys(v).forEach((k) => { if (v[k] !== undefined) o[k] = clean(v[k]); });
+        return o;
+      }
+      return v;
+    }
+
+    function renderAll() {
+      try { renderClubLogo(); } catch (e) {}
+      try { renderBanner(); } catch (e) {}
+      try { renderHeadAds(); } catch (e) {}
+      try { renderAds(); } catch (e) {}
+      try { renderPageAds(); } catch (e) {}
+      try { renderHome(); } catch (e) {}
+      try { renderNews(); } catch (e) {}
+      try { renderMemberQR(); } catch (e) {}
+      try { renderComplaints(); } catch (e) {}
+      scanReveals();
+    }
+
+    async function dbLoadAll() {
+      if (!fbReady || !fbDb) { setDbStatus('local', fbErr); return false; }
+      setDbStatus('loading');
+      const [newsR, memR, compR, adsR, setR] = await Promise.all([
+        safe(fbDb.collection('news').get()),
+        safe(fbDb.collection('members').get()),
+        safe(fbDb.collection('complaints').get()),
+        safe(fbDb.collection('ads').doc('main').get()),
+        safe(fbDb.collection('settings').doc('main').get()),
+      ]);
+      let okAny = false, failMsg = '';
+      const rowsOf = (snap) => snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+
+      if (newsR.ok) {
+        okAny = true;
+        const rows = rowsOf(newsR.v);
+        if (rows.length) state.news = rows.sort((a, b) => (b.order || 0) - (a.order || 0));
+        else dbEmpty.news = true;
+      } else failMsg = errCode(newsR.e);
+
+      if (memR.ok) {
+        const rows = rowsOf(memR.v);
+        if (rows.length) MEMBERS_LIST = rows;
+      }
+
+      if (compR.ok) {
+        okAny = true;
+        const rows = rowsOf(compR.v);
+        if (rows.length) state.complaints = rows.sort((a, b) => (b.order || 0) - (a.order || 0));
+        else dbEmpty.complaints = true;
+      } else if (!failMsg) failMsg = errCode(compR.e);
+
+      if (adsR.ok) {
+        okAny = true;
+        if (adsR.v.exists) {
+          const d = adsR.v.data() || {};
+          if (d.headAds) state.headerAds = d.headAds;
+          if (d.pageAds) state.pageAds = { ...DEFAULT_STATE.pageAds, ...d.pageAds };
+        } else dbEmpty.ads = true;
+      } else if (!failMsg) failMsg = errCode(adsR.e);
+
+      if (setR.ok) {
+        okAny = true;
+        if (setR.v.exists) {
+          const d = setR.v.data() || {};
+          if (typeof d.clubLogo === 'string') state.clubLogo = d.clubLogo;
+        } else dbEmpty.settings = true;
+      } else if (!failMsg) failMsg = errCode(setR.e);
+
+      if (okAny) {
+        dbState = 'firestore';
+        setDbStatus('firestore');
+        saveState();
+        renderAll();
+      } else {
+        dbState = 'local';
+        setDbStatus('local', failMsg);
+      }
+      return okAny;
+    }
+
+    async function dbSet(col, id, data) {
+      if (!fbReady || !fbDb || !id) return false;
+      const payload = clean(data);
+      if (JSON.stringify(payload).length > 900000) {
+        toast('الملف كبير على قاعدة البيانات — استخدم صورة أصغر');
+        return false;
+      }
+      try {
+        await fbDb.collection(col).doc(String(id)).set(payload, { merge: true });
+        dbState = 'firestore';
+        setDbStatus('firestore');
+        return true;
+      } catch (e) {
+        dbState = 'local';
+        setDbStatus('local', errCode(e));
+        return false;
+      }
+    }
+
+    const dbSaveNews = (n, order) => dbSet('news', n.id, { ...n, order: (order != null ? order : (n.order || Date.now())) });
+    const dbSaveComplaint = (c, order) => dbSet('complaints', c.id, { ...c, order: (order != null ? order : (c.order || Date.now())) });
+    const dbSaveMember = (m) => dbSet('members', digitsOnly(m.number) || m.id, { ...m, createdAt: m.createdAt || new Date().toISOString() });
+    const dbSaveAds = () => dbSet('ads', 'main', { headAds: state.headerAds || {}, pageAds: state.pageAds || {} });
+    const dbSaveSettings = () => dbSet('settings', 'main', { clubLogo: state.clubLogo || '' });
+
+    let seededOnce = false;
+    async function dbSeedIfNeeded() {
+      if (!fbReady || !fbAuth || !fbAuth.currentUser || seededOnce) return;
+      seededOnce = true;
+      const jobs = [];
+      if (dbEmpty.news && state.news.length) state.news.forEach((n, i) => jobs.push(dbSaveNews(n, state.news.length - i)));
+      if (dbEmpty.complaints && state.complaints.length) state.complaints.forEach((c, i) => jobs.push(dbSaveComplaint(c, state.complaints.length - i)));
+      if (dbEmpty.ads) jobs.push(dbSaveAds());
+      if (dbEmpty.settings) jobs.push(dbSaveSettings());
+      if (!jobs.length) return;
+      await Promise.all(jobs);
+      dbEmpty = { news: false, complaints: false, ads: false, settings: false };
+      toast('تم رفع بيانات الموقع إلى قاعدة البيانات');
+    }
+
     const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const $ = (id) => document.getElementById(id);
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1199,10 +1490,35 @@
     function fileToDataURL(file) {
       return new Promise((resolve) => {
         if (!file) return resolve('');
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = () => resolve('');
-        reader.readAsDataURL(file);
+        const plain = () => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => resolve('');
+          reader.readAsDataURL(file);
+        };
+        if (!/^image\//.test(file.type || '')) return plain();
+        // ضغط كل صورة قبل الحفظ: 900px للصور العادية (JPEG 0.75)، و500px للـ PNG
+        // عشان الشفافية (زي شعار النادي) متتحولش لخلفية سوداء.
+        const isPng = /png$/i.test(file.type) || /\.png$/i.test(file.name || '');
+        const maxSide = isPng ? 500 : 900;
+        try {
+          const img = new Image();
+          const url = URL.createObjectURL(file);
+          img.onload = () => {
+            try {
+              const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+              const w = Math.max(1, Math.round(img.width * scale));
+              const h = Math.max(1, Math.round(img.height * scale));
+              const c = document.createElement('canvas');
+              c.width = w; c.height = h;
+              c.getContext('2d').drawImage(img, 0, 0, w, h);
+              URL.revokeObjectURL(url);
+              resolve(isPng ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.75));
+            } catch (err) { URL.revokeObjectURL(url); plain(); }
+          };
+          img.onerror = () => { URL.revokeObjectURL(url); plain(); };
+          img.src = url;
+        } catch (e) { plain(); }
       });
     }
 
@@ -1243,6 +1559,9 @@
       }
       requestAnimationFrame(tick);
     }
+
+
+
 
     /* ================= Navigation ================= */
     function movePill(btn) {
@@ -1332,6 +1651,7 @@
       state.ads = state.ads.filter((a) => a.id !== id);
       state.adIndex = 0;
       saveState();
+      dbSaveAds();
       renderAds();
       toast('تم حذف الإعلان');
     };
@@ -1453,6 +1773,8 @@
       { id: 'd2', number: '1928112', name: 'منى سيد عبد الله', phone: '01000000002', start: '2025-06-01', end: '2026-06-30' },
     ];
 
+    let MEMBERS_LIST = MEMBERS_DEMO.slice();
+
     const digitsOnly = (v) => String(v || '')
       .replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
       .replace(/[^0-9]/g, '');
@@ -1460,11 +1782,11 @@
     function findMember(query) {
       const q = digitsOnly(query);
       if (q.length < 4) return null;
-      return MEMBERS_DEMO.find((m) => digitsOnly(m.number) === q || digitsOnly(m.phone) === q) || null;
+      return MEMBERS_LIST.find((m) => digitsOnly(m.number) === q || digitsOnly(m.phone) === q) || null;
     }
 
     function memberById(id) {
-      return MEMBERS_DEMO.find((m) => m.id === id) || null;
+      return MEMBERS_LIST.find((m) => m.id === id || digitsOnly(m.number) === digitsOnly(id)) || null;
     }
 
     function fmtDate(v) {
@@ -1735,6 +2057,9 @@
         cardImage,
       };
       saveState();
+      dbSaveMember(state.member).then((ok) => {
+        if (!ok) toast('بيانات العضوية اتحفظت على جهازك فقط — تعذر إرسالها للسيرفر');
+      });
       renderMemberQR();
       toast('تم حفظ صورة الكارنيه وتوليد كود QR بنجاح');
     });
@@ -1770,6 +2095,9 @@
         image,
       });
       saveState();
+      dbSaveComplaint(state.complaints[0]).then((ok) => {
+        if (!ok) toast('الشكوى اتحفظت على جهازك فقط — تعذر إرسالها للسيرفر');
+      });
       e.target.reset();
       $('c-image-preview-wrap').classList.add('hidden');
       renderComplaints();
@@ -1785,26 +2113,79 @@
 
     $('head-admin-btn')?.addEventListener('click', () => $('hidden-admin-btn').click());
     $('hidden-admin-btn').addEventListener('click', () => {
+      if (fbAuth && fbAuth.currentUser) { openModal(panelModal); refreshAdminPanel(); return; }
       openModal(pinModal);
-      setTimeout(() => $('admin-pin-input').focus(), 120);
+      setTimeout(() => $('admin-email')?.focus(), 120);
     });
     $('close-pin-modal').addEventListener('click', () => closeModal(pinModal));
     pinModal.addEventListener('click', (e) => { if (e.target === pinModal) closeModal(pinModal); });
     panelModal.addEventListener('click', (e) => { if (e.target === panelModal) closeModal(panelModal); });
 
-    $('admin-pin-form').addEventListener('submit', (e) => {
+    function refreshAdminPanel() {
+      renderComplaints();
+      renderAds();
+      fillPageAdForm();
+      setDbStatus(dbState);
+    }
+
+    const AUTH_ERRORS = {
+      'auth/invalid-email': 'الإيميل غير صحيح',
+      'auth/missing-password': 'اكتب كلمة السر',
+      'auth/user-not-found': 'مفيش حساب بالإيميل ده',
+      'auth/wrong-password': 'كلمة السر غير صحيحة',
+      'auth/invalid-credential': 'الإيميل أو كلمة السر غير صحيحة',
+      'auth/invalid-login-credentials': 'الإيميل أو كلمة السر غير صحيحة',
+      'auth/invalid-api-key': 'مفتاح Firebase غير صالح — راجع إعدادات المشروع',
+      'auth/network-request-failed': 'مشكلة في الاتصال بالإنترنت',
+      'auth/too-many-requests': 'محاولات كتير — استنى شوية وجرب تاني',
+      'auth/operation-not-allowed': 'الدخول بالإيميل مش مفعّل في Firebase',
+      'auth/unauthorized-domain': 'الدومين ده مش مسموح في Firebase Auth',
+    };
+
+    $('admin-login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      if ($('admin-pin-input').value.trim() === ADMIN_PIN) {
-        $('admin-pin-input').value = '';
+      const msg = $('admin-login-msg');
+      const btn = $('admin-login-btn');
+      const email = ($('admin-email').value || '').trim();
+      const pass = $('admin-password').value || '';
+      if (msg) msg.textContent = '';
+      if (!fbReady || !fbAuth) {
+        if (msg) msg.textContent = 'Firebase مش متاح: ' + (fbErr || 'تحقق من الاتصال');
+        return;
+      }
+      if (btn) { btn.disabled = true; btn.textContent = 'جاري الدخول…'; }
+      try {
+        await fbAuth.signInWithEmailAndPassword(email, pass);
+        $('admin-password').value = '';
         closeModal(pinModal);
+        await dbLoadAll();
+        await dbSeedIfNeeded();
         openModal(panelModal);
-        renderComplaints();
-        renderAds();
-        fillPageAdForm();
-      } else {
-        toast('رمز الدخول غير صحيح');
+        refreshAdminPanel();
+        toast('أهلاً — تم تسجيل الدخول');
+      } catch (err) {
+        const code = (err && err.code) || '';
+        if (msg) msg.textContent = AUTH_ERRORS[code] || ('تعذر الدخول: ' + (code || 'خطأ غير معروف'));
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'دخول'; }
       }
     });
+
+    $('admin-signout')?.addEventListener('click', async () => {
+      try { if (fbAuth) await fbAuth.signOut(); } catch (e) {}
+      closeModal(panelModal);
+      toast('تم تسجيل الخروج');
+    });
+
+    if (fbAuth) {
+      fbAuth.onAuthStateChanged((user) => {
+        adminUser = user || null;
+        document.body.classList.toggle('admin-on', !!user);
+        const out = $('admin-signout');
+        if (out) out.style.display = user ? '' : 'none';
+        if (!user && panelModal.classList.contains('open')) closeModal(panelModal);
+      });
+    }
     $('close-admin-panel').addEventListener('click', () => closeModal(panelModal));
 
     $('admin-news-form').addEventListener('submit', async (e) => {
@@ -1819,6 +2200,7 @@
         image,
       });
       saveState();
+      dbSaveNews(state.news[0]);
       e.target.reset();
       renderNews();
       renderHome();
@@ -1845,6 +2227,7 @@
       if (url) {
         state.clubLogo = url;
         saveState();
+        dbSaveSettings();
         renderClubLogo();
         toast('تم تحديث شعار النادي بنجاح');
       }
@@ -1853,6 +2236,7 @@
     $('admin-logo-reset')?.addEventListener('click', () => {
       state.clubLogo = '';
       saveState();
+      dbSaveSettings();
       renderClubLogo();
       toast('تمت استعادة الشعار الافتراضي');
     });
@@ -1874,6 +2258,7 @@
       if (lLink) left.link = lLink;
       state.headerAds = { right: right.image ? right : null, left: left.image ? left : null };
       saveState();
+      dbSaveAds();
       renderHeadAds();
       e.target.reset();
       toast('تم حفظ مساحات إعلانات الهيدر');
@@ -1882,6 +2267,7 @@
     $('ha-clear')?.addEventListener('click', () => {
       state.headerAds = { right: null, left: null };
       saveState();
+      dbSaveAds();
       renderHeadAds();
       toast('تم مسح إعلانات الهيدر');
     });
@@ -1929,6 +2315,7 @@
         if (imgFile) ad.image = await fileToDataURL(imgFile);
         state.adIndex = 0;
         saveState();
+        dbSaveAds();
         resetAdForm();
         renderAds();
         toast('تم حفظ تعديل الإعلان');
@@ -1939,6 +2326,7 @@
       state.ads.unshift({ id: 'ad-' + Date.now(), sponsor, tag, offer, image });
       state.adIndex = 0;
       saveState();
+      dbSaveAds();
       resetAdForm();
       renderAds();
       toast('تم إضافة الإعلان بالصورة بنجاح');
@@ -1966,6 +2354,7 @@
         state.pageAds[k] = cfg;
       }
       saveState();
+      dbSaveAds();
       renderPageAds();
       fillPageAdForm();
       toast('تم حفظ مساحات إعلانات الصفحات');
@@ -1978,6 +2367,7 @@
         complaints: { image: '', link: '', text: 'مساحة إعلانية في صفحة الشكاوى' },
       };
       saveState();
+      dbSaveAds();
       renderPageAds();
       fillPageAdForm();
       toast('تم مسح إعلانات الصفحات');
@@ -2089,6 +2479,7 @@
     renderComplaints();
     scanReveals();
     onScroll();
+    dbLoadAll();
     setTimeout(() => movePill(document.querySelector('.nav-tab.active')), 120);
     window.addEventListener('load', () => movePill(document.querySelector('.nav-tab.active')));
     document.fonts?.ready?.then(() => movePill(document.querySelector('.nav-tab.active')));
