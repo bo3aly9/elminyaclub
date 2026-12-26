@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نادي المنيا الرياضي (1928) | المنصة الرسمية</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- مكتبة توليد QR Code حقيقي بديل للكارنيه -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { cairo: ['Cairo', 'sans-serif'] },
+          colors: {
+            clubRed: '#C8102E',
+            clubGreen: '#007A3D',
+            clubGold: '#D4AF37',
+            surfaceDark: '#0D1411',
+            cardDark: '#15201C',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { font-family: 'Cairo', sans-serif; }
+    .scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scroll-thin::-webkit-scrollbar-thumb { background: rgba(0, 122, 61, 0.35); border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-[#F4F6F5] text-slate-900 dark:bg-surfaceDark dark:text-slate-100 min-h-screen flex flex-col transition-colors">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-5 z-50 hidden max-w-sm rounded-2xl bg-slate-950 text-white dark:bg-white dark:text-slate-950 px-4 py-3 shadow-2xl border border-clubGold/70 text-xs sm:text-sm font-bold flex items-center gap-2.5">
+    <span class="w-2.5 h-2.5 rounded-full bg-clubGold shrink-0"></span>
+    <span id="toast-text">تم التنفيذ</span>
+  </div>
+
+  <!-- الشريط الإعلاني العلوي (Leaderboard Ad) -->
+  <div class="bg-gradient-to-l from-[#007A3D] via-[#00582C] to-[#C8102E] text-white border-b border-clubGold/60">
+    <div class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="px-2 py-0.5 rounded bg-clubGold text-slate-950 font-extrabold shrink-0">مساحة إعلانية</span>
+        <p id="top-ad-text" class="truncate font-bold">رعاية رسمية لنادي المنيا الرياضي 1928</p>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="top-ad-cta" class="px-3 py-1 rounded-lg bg-white text-slate-950 hover:bg-amber-50 font-extrabold transition">التفاصيل</button>
+        <button id="top-ad-prev" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 font-bold" aria-label="السابق">‹</button>
+        <button id="top-ad-next" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 font-bold" aria-label="التالي">›</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- الهيدر الرئيسي وشعار نادي المنيا 1928 -->
+  <header class="sticky top-0 z-40 bg-white/95 dark:bg-cardDark/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- الشعار المعتمد لنادي المنيا الرياضي 1928 -->
+        <div onclick="document.getElementById('hidden-admin-btn').click()" title="اضغط لتغيير الشعار من لوحة الأدمن" class="cursor-pointer w-12 h-14 sm:w-14 sm:h-16 rounded-2xl bg-white p-1 border-2 border-clubGold shadow flex items-center justify-center shrink-0 overflow-hidden">
+          <img id="club-logo-img" src="نادي_المنيا_2.jpg" alt="شعار نادي المنيا الرياضي 1928" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='https://placehold.co/120x135/007A3D/FFFFFF?text=1928';" />
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-xl font-black text-slate-900 dark:text-white">نادي المنيا الرياضي</h1>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-clubRed/10 text-clubRed border border-clubRed/30">1928</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">بوابة الأعضاء • النتائج • الأخبار • الشكاوى</p>
+        </div>
+      </div>
+      <button id="theme-toggle" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="تبديل السمة">
+        <span id="theme-icon">🌙</span>
+      </button>
+    </div>
+
+    <!-- شريط التبويبات الرئيسي -->
+    <nav class="max-w-7xl mx-auto px-4 pb-2.5 flex items-center gap-2 overflow-x-auto scroll-thin">
+      <button data-tab="home" class="nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition">1. الرئيسية والنتائج</button>
+      <button data-tab="news" class="nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition">2. أخبار النادي</button>
+      <button data-tab="members" class="nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition">3. الأعضاء و QR</button>
+      <button data-tab="complaints" class="nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition flex items-center gap-2">
+        <span>4. الشكاوى والطلبات</span>
+        <span id="complaints-badge" class="px-1.5 py-0.5 text-[11px] rounded-full bg-clubRed text-white">0</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
+
+    <!-- ==================== التبويب 1: الرئيسية والنتائج وترتيب الدوري والمساحات الإعلانية والأنشطة ==================== -->
+    <section id="tab-home" class="tab-panel space-y-6">
+      <!-- الأخبار الهامة (Hero) -->
+      <div class="rounded-3xl bg-gradient-to-l from-[#007A3D] via-[#00592C] to-[#111827] text-white p-6 sm:p-8 shadow-lg relative overflow-hidden">
+        <div class="relative z-10 max-w-3xl space-y-3">
+          <span class="inline-flex items-center px-3 py-1 rounded-full bg-clubGold text-slate-950 text-xs font-black">أهم الأخبار</span>
+          <h2 id="hero-news-title" class="text-2xl sm:text-3xl font-black leading-snug">المنيا يواصل انتصاراته في الدوري بفوز مهم خارج الديار</h2>
+          <p id="hero-news-body" class="text-sm sm:text-base text-emerald-50/90 leading-relaxed">تابع أحدث نتائج الفريق الأول، جدول ترتيب المجموعة، أنشطة النادي، وبطاقتك الرقمية QR من منصة واحدة.</p>
+          <div class="flex flex-wrap gap-2.5 pt-2">
+            <button onclick="switchTab('news')" class="px-4 py-2 rounded-xl bg-clubRed hover:bg-[#a80c25] text-white text-xs sm:text-sm font-extrabold transition">تصفح كل الأخبار</button>
+            <button onclick="switchTab('members')" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs sm:text-sm font-extrabold transition">استخرج كارنيه QR</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- نتائج الفريق + ترتيب الدوري -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- نتائج الفريق -->
+        <div class="lg:col-span-7 rounded-3xl bg-white dark:bg-cardDark border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-black">نتائج الفريق الأول</h3>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-clubGreen/10 text-clubGreen">موسم 2026 / 2027</span>
+          </div>
+          <div id="home-matches-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- جدول ترتيب الدوري -->
+        <div class="lg:col-span-5 rounded-3xl bg-white dark:bg-cardDark border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-black">ترتيب الدوري (المجموعة الأولى ب)</h3>
+            <span class="px-2 py-0.5 rounded bg-clubGold/20 text-amber-700 dark:text-amber-300 text-[11px] font-extrabold">محدث</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-right">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500">
+                  <th class="py-2 px-1">#</th>
+                  <th class="py-2 px-1">الفريق</th>
+                  <th class="py-2 px-1">لعب</th>
+                  <th class="py-2 px-1">فوز</th>
+                  <th class="py-2 px-1">نقاط</th>
+                </tr>
+              </thead>
+              <tbody id="standings-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- المساحات الإعلانية -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-black">المساحات الإعلانية ورعاة النادي</h3>
+          <span class="text-xs text-slate-500">عروض مخصصة لأعضاء نادي المنيا</span>
+        </div>
+        <div id="home-ads-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- مساحة الأنشطة -->
+      <div class="space-y-3">
+        <h3 class="text-lg font-black">مساحة الأنشطة الرياضية والاجتماعية</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="rounded-3xl bg-white dark:bg-cardDark border border-slate-200 dark:border-slate-800 p-5 space-y-2">
+            <div class="w-10 h-10 rounded-2xl bg-clubRed/10 text-clubRed flex items-center justify-center text-xl">⚽</div>
+            <h4 class="font-extrabold text-base">أكاديمية كرة القدم</h4>
+            <p class="text-xs text-slate-500">تدريبات الناشئين والبراعم من 6 إلى 17 سنة يومي الاثنين والخميس.</p>
+          </div>
+          <div class="rounded-3xl bg-white dark:bg-cardDark border border-slate-200 dark:border-slate-800 p-5 space-y-2">
+            <div class="w-10 h-10 rounded-2xl bg-clubGreen/10 text-clubGreen flex items-center justify-center text-xl">🏊</div>
+            <h4 class="font-extrabold text-base">مدرسة السباحة</h4>
+            <p class="text-xs text-slate-500">حصص تعليمية وتأهيل للبطولات بحمام السباحة الأولمبي.</p>
+          </div>
+          <div class="rounded-3xl bg-white dark:bg-cardDark border border-slate-200 dark:border-slate-800 p-5 space-y-2">
+            <div class="w-10 h-10 rounded-2xl bg-amber-500/10 text-amber-600 flex items-center justify-center text-xl">🎾</div>
+            <h4 class="font-extrabold text-base">التنس والأسكواش</h4>
+            <p class="text-xs text-slate-500">ملاعب مجهزة بالكامل مع إمكانية الحجز المسائي للأعضاء.</p>
+          </div>
+          <div class="rounded-3xl bg-white dark:bg-cardDark border border-slate-200 dark:border-slate-800 p-5 space-y-2">
+            <div class="w-10 h-10 rounded-2xl bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-xl">🎭</div>
+            <h4 class="font-extrabold text-base">اللجنة الثقافية والرحلات</h4>
+            <p class="text-xs text-slate-500">ندوات أسرية ورحلات موسمية مخفضة لأعضاء النادي.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== التبويب 2: أخبار النادي (تُضاف بالصور من خلال الأدمن) ==================== -->
+    <section id="tab-news" class="tab-panel hidden space-y-5">
+      <div class="rounded-3xl bg-white dark:bg-cardDark border border-slate-200 dark:border-slate-800 p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-black">أخبار النادي الرسمية</h2>
+          <p class="text-xs text-slate-500">تنزل الأخبار بالصور مباشرة من خلال لوحة أدمن الموقع</p>
+        </div>
+        <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-clubGreen/10 text-clubGreen border border-clubGold/50">المركز الإعلامي</span>
+      </div>
+      <div id="news-gallery-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- ==================== التبويب 3: الأعضاء وتسجيل البيانات وتوليد QR Code ==================== -->
+    <section id="tab-members" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- نموذج تسجيل العضو -->
+        <div class="lg:col-span-5 rounded-3xl bg-white dark:bg-cardDark border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+          <div>
+            <h2 class="text-xl font-black text-clubGreen dark:text-emerald-400">تسجيل العضوية وإنشاء QR</h2>
+            <p class="text-xs text-slate-500 mt-1">سجّل بياناتك لاستخراج كود QR رقمي بديل للكارنيه ومتابعة موعد الانتهاء</p>
+          </div>
+          <form id="member-register-form" class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-bold mb-1">اسم العضو بالكامل</label>
+              <input id="reg-name" type="text" required placeholder="مثال: أحمد محمد علي المنياوي" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">رقم العضوية</label>
+              <input id="reg-number" type="text" required placeholder="مثال: 1928450" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2.5 text-sm" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold mb-1">تاريخ بداية العضوية</label>
+                <input id="reg-start" type="date" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">تاريخ نهاية العضوية</label>
+                <input id="reg-end" type="date" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">صورة الكارنيه الورقي (لربطها بالـ QR Code)</label>
+              <input id="reg-card-image" type="file" accept="image/*" class="w-full text-xs file:ml-2 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-clubGreen/10 file:text-clubGreen file:font-extrabold" />
+              <div id="reg-card-preview-wrap" class="hidden mt-2">
+                <img id="reg-card-preview" alt="معاينة صورة الكارنيه" class="w-full h-36 object-cover rounded-2xl border border-slate-200 dark:border-slate-700" />
+              </div>
+            </div>
+            <button type="submit" class="w-full py-3 rounded-xl bg-clubGreen hover:bg-[#005E2F] text-white font-extrabold text-sm transition shadow">
+              حفظ البيانات وتوليد QR Code
+            </button>
+          </form>
+        </div>
+
+        <!-- الكارنيه الرقمي QR وعداد الصلاحية -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="rounded-3xl bg-gradient-to-br from-[#007A3D] via-[#064E3B] to-[#111827] text-white p-6 border-2 border-clubGold/70 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div class="space-y-2 flex-1 min-w-[200px]">
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full bg-clubGold text-slate-950 text-xs font-black">كارنيه إلكتروني بديل</span>
+                  <span id="qr-status-badge" class="px-2.5 py-0.5 rounded-full bg-white/15 text-xs font-bold">غير مسجل</span>
+                </div>
+                <h3 id="qr-member-name" class="text-2xl font-black">سجّل بياناتك أولاً</h3>
+                <p id="qr-member-number" class="text-sm text-emerald-100 font-bold">رقم العضوية: —</p>
+                <div class="grid grid-cols-2 gap-2 pt-2 text-xs">
+                  <div class="rounded-xl bg-white/10 p-2.5">
+                    <span class="text-emerald-200 block">بداية العضوية</span>
+                    <span id="qr-member-start" class="font-extrabold">—</span>
+                  </div>
+                  <div class="rounded-xl bg-white/10 p-2.5">
+                    <span class="text-emerald-200 block">نهاية العضوية</span>
+                    <span id="qr-member-end" class="font-extrabold">—</span>
+                  </div>
+                </div>
+                <div class="pt-2">
+                  <div class="flex justify-between text-xs font-bold mb-1">
+                    <span>حالة الصلاحية</span>
+                    <span id="qr-days-left">—</span>
+                  </div>
+                  <div class="w-full h-2.5 rounded-full bg-white/20 overflow-hidden">
+                    <div id="qr-progress-bar" class="h-full bg-clubGold transition-all duration-300" style="width: 0%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- حاوية الـ QR Code الحقيقي -->
+              <div class="bg-white p-3.5 rounded-2xl shadow-lg flex flex-col items-center gap-2 shrink-0 mx-auto">
+                <div id="member-qrcode" class="w-[150px] h-[150px] flex items-center justify-center"></div>
+                <span id="qr-code-caption" class="text-[11px] font-black text-slate-900">El-Minia-SC</span>
+              </div>
+            </div>
+            <!-- معاينة صورة الكارنيه المرفوعة -->
+            <div id="qr-card-image-wrap" class="hidden mt-4 pt-4 border-t border-white/15">
+              <p class="text-xs font-bold text-emerald-100 mb-2">صورة الكارنيه المرتبطة بهذا الكود:</p>
+              <img id="qr-card-image-display" alt="صورة الكارنيه" class="w-full max-h-56 object-contain rounded-2xl bg-black/20 border border-white/20" />
+            </div>
+          </div>
+
+          <div class="rounded-3xl bg-white dark:bg-cardDark border border-slate-200 dark:border-slate-800 p-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+            <span>يتم حفظ صورة الكارنيه محليًا وربط كود QR برقم العضوية والصورة لعرضها مباشرة.</span>
+            <button id="clear-member-btn" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 font-bold text-slate-700 dark:text-slate-300 hover:bg-clubRed hover:text-white transition">تسجيل عضو آخر</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== التبويب 4: الشكاوى والطلبات (اسم العضو + الشكوى + صورة مرفقة) ==================== -->
+    <section id="tab-complaints" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <form id="complaint-form" class="lg:col-span-5 rounded-3xl bg-white dark:bg-cardDark border border-slate-200 dark:border-slate-800 p-6 space-y-4 h-fit">
+          <h2 class="text-xl font-black text-clubRed">تقديم شكوى أو طلب</h2>
+          <div>
+            <label class="block text-xs font-bold mb-1">اسم العضو</label>
+            <input id="c-name" type="text" required placeholder="أدخل اسمك بالكامل" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">الشكوى أو الطلب</label>
+            <textarea id="c-text" rows="4" required placeholder="اكتب تفاصيل الشكوى أو الطلب بوضوح..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2.5 text-sm"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">صورة مرفقة (اختياري)</label>
+            <input id="c-image" type="file" accept="image/*" class="w-full text-xs file:ml-2 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-clubGreen/10 file:text-clubGreen file:font-extrabold" />
+            <div id="c-image-preview-wrap" class="hidden mt-2">
+              <img id="c-image-preview" alt="معاينة الصورة المرفقة" class="w-full h-40 object-cover rounded-2xl border border-slate-200 dark:border-slate-700" />
+            </div>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-clubRed hover:bg-[#a80c25] text-white font-extrabold text-sm transition shadow">
+            إرسال الشكوى
+          </button>
+        </form>
+
+        <div class="lg:col-span-7 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-black">سجل الشكاوى والطلبات</h3>
+            <span class="text-xs text-slate-500">تظهر مع الصورة المرفقة وحالة المراجعة</span>
+          </div>
+          <div id="complaints-list" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- الفوتر وأيقونة لوحة تحكم الأدمن المخفية -->
+  <footer class="mt-auto bg-white dark:bg-cardDark border-t border-slate-200 dark:border-slate-800 py-5 px-4">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+      <p>© 2026 نادي المنيا الرياضي (تأسس 1928) — جميع الحقوق محفوظة</p>
+      <div class="flex items-center gap-3">
+        <span>طه حسين، قسم المنيا، محافظة المنيا</span>
+        <!-- أيقونة مخفية للأدمن (الرمز الافتراضي: 1928) -->
+        <button id="hidden-admin-btn" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-clubGreen hover:text-white flex items-center justify-center transition opacity-60 hover:opacity-100" title="دخول الأدمن">
+          🔒
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- نافذة قفل الأدمن -->
+  <div id="admin-pin-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm items-center justify-center p-4">
+    <div class="bg-white dark:bg-cardDark rounded-3xl max-w-sm w-full p-6 space-y-4 border border-slate-200 dark:border-slate-800 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black">لوحة أدمن الموقع</h3>
+        <button id="close-pin-modal" class="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">إغلاق</button>
+      </div>
+      <p class="text-xs text-slate-500">أدخل رمز الدخول (الافتراضي: <strong class="text-clubGreen">1928</strong>)</p>
+      <form id="admin-pin-form" class="space-y-3">
+        <input id="admin-pin-input" type="password" inputmode="numeric" required placeholder="رمز PIN" class="w-full text-center tracking-widest text-lg font-black rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-4 py-2.5" />
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-clubGreen text-white font-extrabold text-sm">دخول</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- لوحة تحكم الأدمن الكاملة -->
+  <div id="admin-panel-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm items-center justify-center p-4">
+    <div class="bg-[#F4F6F5] dark:bg-surfaceDark rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 border border-clubGold/60 shadow-2xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+        <div>
+          <h3 class="text-lg font-black text-clubGreen">إدارة موقع نادي المنيا (الأدمن)</h3>
+          <p class="text-xs text-slate-500">نشر أخبار بالصور، إدارة الشكاوى، وتحديث المساحات الإعلانية</p>
+        </div>
+        <button id="close-admin-panel" class="px-3.5 py-1.5 rounded-xl bg-clubRed text-white text-xs font-extrabold">إغلاق اللوحة</button>
+      </div>
+
+      <!-- إضافة خبر جديد بالصورة -->
+      <div class="rounded-2xl bg-white dark:bg-cardDark p-5 border border-slate-200 dark:border-slate-800 space-y-3">
+        <h4 class="font-black text-sm">نشر خبر جديد بصورة (يظهر في التبويب الثاني)</h4>
+        <form id="admin-news-form" class="space-y-3">
+          <input id="an-title" type="text" required placeholder="عنوان الخبر..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-xs" />
+          <textarea id="an-body" rows="3" required placeholder="تفاصيل الخبر..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-xs"></textarea>
+          <input id="an-image" type="file" accept="image/*" class="w-full text-xs file:ml-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-clubGreen/10 file:text-clubGreen file:font-bold" />
+          <button type="submit" class="px-5 py-2 rounded-xl bg-clubGreen text-white text-xs font-extrabold">نشر الخبر الآن</button>
+        </form>
+      </div>
+
+      <!-- تغيير شعار النادي -->
+      <div class="rounded-2xl bg-white dark:bg-cardDark p-5 border border-slate-200 dark:border-slate-800 space-y-3">
+        <h4 class="font-black text-sm">تحديث شعار النادي (اللوجو)</h4>
+        <div class="flex flex-wrap items-center gap-3">
+          <input id="admin-logo-input" type="file" accept="image/*" class="flex-1 text-xs file:ml-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-clubGold/20 file:text-amber-800 file:font-bold" />
+          <button id="admin-logo-reset" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">استعادة الافتراضي</button>
+        </div>
+      </div>
+
+      <!-- إدارة المساحات الإعلانية بالصور -->
+      <div class="rounded-2xl bg-white dark:bg-cardDark p-5 border border-slate-200 dark:border-slate-800 space-y-3">
+        <h4 class="font-black text-sm">إضافة مساحة إعلانية جديدة (صورة / بانر)</h4>
+        <form id="admin-ad-form" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input id="aa-sponsor" type="text" required placeholder="اسم المعلن أو الراعي..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-xs" />
+            <input id="aa-tag" type="text" placeholder="التصنيف (مثال: راعي طبي رسمي)" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-xs" />
+          </div>
+          <input id="aa-offer" type="text" required placeholder="نص العرض أو التفاصيل..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-xs" />
+          <input id="aa-image" type="file" accept="image/*" required class="w-full text-xs file:ml-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-clubGold/20 file:text-amber-800 file:font-bold" />
+          <button type="submit" class="px-5 py-2 rounded-xl bg-clubGold text-slate-950 text-xs font-black">إضافة الإعلان بالصورة</button>
+        </form>
+        <div id="admin-ads-list" class="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-800"></div>
+      </div>
+
+      <!-- مراجعة الشكاوى -->
+      <div class="rounded-2xl bg-white dark:bg-cardDark p-5 border border-slate-200 dark:border-slate-800 space-y-3">
+        <h4 class="font-black text-sm">الشكاوى والطلبات الواردة</h4>
+        <div id="admin-complaints-list" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DB_KEY = 'el_minia_tabs_official_v2';
+    const ADMIN_PIN = '1928';
+    let qrInstance = null;
+
+    const DEFAULT_STATE = {
+      activeTab: 'home',
+      adIndex: 0,
+      clubLogo: 'نادي_المنيا_2.jpg',
+      member: null,
+      matches: [
+        { date: '22-12-2026', fixture: 'مركز شباب البداري × المنيا', score: '0 – 1', status: 'انتهت • فوز المنيا' },
+        { date: '09-12-2026', fixture: 'المنيا × نجوم مصر', score: '2 – 1', status: 'انتهت • فوز المنيا' },
+        { date: '02-12-2026', fixture: 'بني سويف × المنيا', score: '0 – 5', status: 'انتهت • استاد بني سويف' },
+        { date: '25-11-2026', fixture: 'تليفونات بني سويف × المنيا', score: '3 – 1', status: 'انتهت • استاد بني سويف' },
+      ],
+      standings: [
+        { pos: 1, team: 'نادي المنيا', played: 12, won: 8, pts: 27, highlight: true },
+        { pos: 2, team: 'بني سويف', played: 12, won: 7, pts: 24, highlight: false },
+        { pos: 3, team: 'تليفونات بني سويف', played: 12, won: 6, pts: 21, highlight: false },
+        { pos: 4, team: 'شبان أسيوط', played: 12, won: 5, pts: 18, highlight: false },
+        { pos: 5, team: 'مركز شباب البداري', played: 12, won: 4, pts: 14, highlight: false },
+      ],
+      ads: [
+        {
+          id: 'ad1',
+          sponsor: 'مجموعة النيل الطبية بالمنيا',
+          offer: 'خصم 20% لحاملي كارنيه QR لنادي المنيا على الفحوصات والتحاليل',
+          tag: 'راعي طبي رسمي',
+          image: 'https://placehold.co/640x320/007A3D/FFFFFF?text=Nile+Medical+Sponsor',
+        },
+        {
+          id: 'ad2',
+          sponsor: 'مطعم وحلواني الكورنيش',
+          offer: 'خصم 15% لجميع أسر أعضاء نادي المنيا 1928',
+          tag: 'ضيافة ومطاعم',
+          image: 'https://placehold.co/640x320/C8102E/FFFFFF?text=El+Kornish+Sponsor',
+        },
+        {
+          id: 'ad3',
+          sponsor: 'مركز الصعيد للبصريات',
+          offer: 'كشف نظر مجاني وخصم على النظارات الطبية لأعضاء النادي',
+          tag: 'شريك معتمد',
+          image: 'https://placehold.co/640x320/111827/D4AF37?text=Upper+Egypt+Optics',
+        },
+      ],
+      news: [
+        {
+          id: 'n1',
+          title: 'المنيا يحقق فوزًا ثمينًا خارج ملعبه على البداري بهدف نظيف',
+          body: 'واصل الفريق الأول بنادي المنيا عروضه القوية وحقق انتصارًا مهمًا بنتيجة 1-0 ليعزز صدارته للمجموعة الأولى (ب).',
+          date: '22-12-2026',
+          image: 'https://placehold.co/600x360/007A3D/FFFFFF?text=El+Minia+SC+1928',
+        },
+        {
+          id: 'n2',
+          title: 'انطلاق تدريبات أكاديمية الناشئين والسباحة للموسم الشتوي',
+          body: 'أعلن النشاط الرياضي عن فتح باب التسجيل للأعضاء وأسرهم بملاعب وحمامات السباحة بمقر النادي بطه حسين.',
+          date: '19-12-2026',
+          image: 'https://placehold.co/600x360/C8102E/FFFFFF?text=Club+Activities',
+        },
+      ],
+      complaints: [
+        {
+          id: 'c1',
+          name: 'محمود عبد الرحمن',
+          text: 'نرجو مراجعة إضاءة الملعب الفرعي رقم 2 خلال الفترة المسائية.',
+          status: 'قيد المراجعة',
+          date: '25-12-2026',
+          image: '',
+        },
+      ],
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(DB_KEY);
+        return raw ? { ...DEFAULT_STATE, ...JSON.parse(raw) } : structuredClone(DEFAULT_STATE);
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(DB_KEY, JSON.stringify(state));
+      } catch (e) {
+        toast('مساحة التخزين المحلية ممتلئة، جرب صورة أصغر حجمًا');
+      }
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function fileToDataURL(file) {
+      return new Promise((resolve) => {
+        if (!file) return resolve('');
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => resolve('');
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // التنقل بين التبويبات
+    function switchTab(tab) {
+      state.activeTab = tab;
+      saveState();
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`)?.classList.remove('hidden');
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        const active = btn.dataset.tab === tab;
+        btn.className = `nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition flex items-center gap-2 ${
+          active ? 'bg-clubGreen text-white shadow' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+        }`;
+      });
+    }
+
+    // عرض المساحات الإعلانية
+    function renderAds() {
+      const ad = state.ads[state.adIndex % Math.max(1, state.ads.length)];
+      if (ad) {
+        document.getElementById('top-ad-text').textContent = `${ad.sponsor}: ${ad.offer}`;
+        document.getElementById('top-ad-cta').onclick = () => toast(`عرض ${ad.sponsor}`);
+      }
+      document.getElementById('home-ads-grid').innerHTML = state.ads.map((a) => `
+        <div class="rounded-3xl bg-white dark:bg-cardDark border border-clubGold/60 overflow-hidden flex flex-col shadow-sm group">
+          <div class="relative h-44 bg-slate-100 dark:bg-slate-900 overflow-hidden">
+            <img src="${a.image || 'https://placehold.co/640x320/007A3D/FFFFFF?text=Ad+Banner'}" alt="${a.sponsor}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" onerror="this.src='https://placehold.co/640x320/007A3D/FFFFFF?text=Ad+Banner'" />
+            <span class="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-clubGold text-slate-950 text-[10px] font-black shadow">${a.tag || 'مساحة إعلانية'}</span>
+          </div>
+          <div class="p-4 space-y-1 flex-1 flex flex-col">
+            <h4 class="font-black text-sm">${a.sponsor}</h4>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed flex-1">${a.offer}</p>
+          </div>
+        </div>
+      `).join('');
+
+      const adminAdsList = document.getElementById('admin-ads-list');
+      if (adminAdsList) {
+        adminAdsList.innerHTML = state.ads.map((a) => `
+          <div class="rounded-xl bg-[#F4F6F5] dark:bg-slate-900 p-2.5 flex items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <img src="${a.image || 'https://placehold.co/120x80/007A3D/FFFFFF?text=Ad'}" alt="${a.sponsor}" class="w-14 h-10 rounded-lg object-cover shrink-0 border border-slate-200 dark:border-slate-700" />
+              <div class="min-w-0">
+                <p class="font-black truncate">${a.sponsor}</p>
+                <p class="text-[11px] text-slate-500 truncate">${a.offer}</p>
+              </div>
+            </div>
+            <button type="button" onclick="deleteAd('${a.id}')" class="px-2.5 py-1 rounded-lg bg-clubRed/10 text-clubRed hover:bg-clubRed hover:text-white font-bold shrink-0 transition">حذف</button>
+          </div>
+        `).join('');
+      }
+    }
+
+    window.deleteAd = function (id) {
+      if (state.ads.length <= 1) {
+        toast('يجب الإبقاء على إعلان واحد على الأقل');
+        return;
+      }
+      state.ads = state.ads.filter((a) => a.id !== id);
+      state.adIndex = 0;
+      saveState();
+      renderAds();
+      toast('تم حذف الإعلان');
+    };
+
+    // عرض الرئيسية والنتائج وترتيب الدوري
+    function renderHome() {
+      const topNews = state.news[0];
+      if (topNews) {
+        document.getElementById('hero-news-title').textContent = topNews.title;
+        document.getElementById('hero-news-body').textContent = topNews.body;
+      }
+
+      document.getElementById('home-matches-list').innerHTML = state.matches.map((m) => `
+        <div class="rounded-2xl bg-[#F4F6F5] dark:bg-slate-900 p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+          <div>
+            <p class="font-extrabold">${m.fixture}</p>
+            <p class="text-[11px] text-slate-500">${m.date} • ${m.status}</p>
+          </div>
+          <span class="px-3 py-1 rounded-xl bg-white dark:bg-cardDark border border-slate-200 dark:border-slate-700 font-black text-clubGreen">${m.score}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('standings-tbody').innerHTML = state.standings.map((s) => `
+        <tr class="${s.highlight ? 'bg-clubGreen/10 font-black text-clubGreen dark:text-emerald-300' : ''}">
+          <td class="py-2 px-1">${s.pos}</td>
+          <td class="py-2 px-1">${s.team}</td>
+          <td class="py-2 px-1">${s.played}</td>
+          <td class="py-2 px-1">${s.won}</td>
+          <td class="py-2 px-1 font-extrabold">${s.pts}</td>
+        </tr>
+      `).join('');
+    }
+
+    // عرض أخبار النادي
+    function renderNews() {
+      document.getElementById('news-gallery-grid').innerHTML = state.news.map((n) => `
+        <article class="rounded-3xl bg-white dark:bg-cardDark border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm flex flex-col">
+          <div class="h-48 bg-slate-100 dark:bg-slate-900 overflow-hidden">
+            <img src="${n.image || 'https://placehold.co/600x360/007A3D/FFFFFF?text=El+Minia+SC'}" alt="${n.title}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/600x360/007A3D/FFFFFF?text=El+Minia+SC'" />
+          </div>
+          <div class="p-5 space-y-2 flex-1 flex flex-col">
+            <span class="text-[11px] font-bold text-clubGreen">${n.date || ''}</span>
+            <h3 class="font-black text-base leading-snug">${n.title}</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed flex-1">${n.body}</p>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // عرض الكارنيه الرقمي وتوليد QR Code
+    function renderMemberQR() {
+      const m = state.member;
+      const qrBox = document.getElementById('member-qrcode');
+      const cardWrap = document.getElementById('qr-card-image-wrap');
+      const cardImg = document.getElementById('qr-card-image-display');
+
+      if (!m) {
+        document.getElementById('qr-status-badge').textContent = 'غير مسجل';
+        document.getElementById('qr-member-name').textContent = 'سجّل بياناتك أولاً';
+        document.getElementById('qr-member-number').textContent = 'رقم العضوية: —';
+        document.getElementById('qr-member-start').textContent = '—';
+        document.getElementById('qr-member-end').textContent = '—';
+        document.getElementById('qr-days-left').textContent = '—';
+        document.getElementById('qr-progress-bar').style.width = '0%';
+        document.getElementById('qr-code-caption').textContent = 'El-Minia-SC';
+        cardWrap?.classList.add('hidden');
+        qrBox.innerHTML = '';
+        qrInstance = null;
+        return;
+      }
+
+      document.getElementById('qr-member-name').textContent = m.name;
+      document.getElementById('qr-member-number').textContent = `رقم العضوية: ${m.number}`;
+      document.getElementById('qr-member-start').textContent = m.start;
+      document.getElementById('qr-member-end').textContent = m.end;
+      document.getElementById('qr-code-caption').textContent = m.number;
+
+      const now = new Date();
+      const start = new Date(m.start);
+      const end = new Date(m.end);
+      const totalMs = Math.max(1, end - start);
+      const leftMs = end - now;
+      const daysLeft = Math.ceil(leftMs / 86400000);
+      const pct = Math.max(0, Math.min(100, Math.round((leftMs / totalMs) * 100)));
+
+      document.getElementById('qr-status-badge').textContent = daysLeft >= 0 ? 'سارية' : 'منتهية';
+      document.getElementById('qr-days-left').textContent = daysLeft >= 0 ? `متبقي ${daysLeft} يوم` : `منتهية منذ ${Math.abs(daysLeft)} يوم`;
+      document.getElementById('qr-progress-bar').style.width = `${pct}%`;
+
+      if (m.cardImage) {
+        cardImg.src = m.cardImage;
+        cardWrap?.classList.remove('hidden');
+      } else {
+        cardWrap?.classList.add('hidden');
+      }
+
+      qrBox.innerHTML = '';
+      try {
+        qrInstance = new QRCode(qrBox, {
+          text: `MNS-1928|${m.number}|${m.end}`,
+          width: 150,
+          height: 150,
+          colorDark: '#000000',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.L,
+        });
+      } catch (e) {
+        qrBox.innerHTML = '<span class="text-[11px] font-bold text-slate-600 text-center">تعذر توليد QR</span>';
+      }
+    }
+
+    // عرض الشكاوى والطلبات
+    function renderComplaints() {
+      document.getElementById('complaints-badge').textContent = state.complaints.length;
+      const list = document.getElementById('complaints-list');
+      if (!state.complaints.length) {
+        list.innerHTML = '<div class="rounded-3xl bg-white dark:bg-cardDark p-6 text-center text-xs text-slate-500">لا توجد شكاوى أو طلبات مسجلة حالياً.</div>';
+      } else {
+        list.innerHTML = state.complaints.map((c) => `
+          <div class="rounded-3xl bg-white dark:bg-cardDark border border-slate-200 dark:border-slate-800 p-5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-black text-sm">${c.name}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-clubGreen/10 text-clubGreen">${c.status}</span>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${c.text}</p>
+            ${c.image ? `<img src="${c.image}" alt="مرفق الشكوى" class="w-full max-h-56 object-cover rounded-2xl border border-slate-200 dark:border-slate-700" />` : ''}
+            <p class="text-[11px] text-slate-400">${c.date}</p>
+          </div>
+        `).join('');
+      }
+
+      const adminList = document.getElementById('admin-complaints-list');
+      if (adminList) {
+        adminList.innerHTML = state.complaints.map((c) => `
+          <div class="rounded-xl bg-[#F4F6F5] dark:bg-slate-900 p-3 space-y-1 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-black">${c.name}</span>
+              <span class="text-[11px] text-clubGreen font-bold">${c.status}</span>
+            </div>
+            <p class="text-slate-600 dark:text-slate-300">${c.text}</p>
+          </div>
+        `).join('');
+      }
+    }
+
+    // أحداث التنقل والإعلانات والسمة
+    document.querySelectorAll('.nav-tab').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+    document.getElementById('top-ad-prev')?.addEventListener('click', () => {
+      state.adIndex = (state.adIndex - 1 + state.ads.length) % Math.max(1, state.ads.length);
+      renderAds();
+    });
+    document.getElementById('top-ad-next')?.addEventListener('click', () => {
+      state.adIndex = (state.adIndex + 1) % Math.max(1, state.ads.length);
+      renderAds();
+    });
+    document.getElementById('theme-toggle')?.addEventListener('click', () => {
+      const html = document.documentElement;
+      html.classList.toggle('dark');
+      document.getElementById('theme-icon').textContent = html.classList.contains('dark') ? '☀️' : '🌙';
+    });
+
+    // معاينة صورة الكارنيه وحفظ العضو
+    document.getElementById('reg-card-image')?.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      const wrap = document.getElementById('reg-card-preview-wrap');
+      if (!file) { wrap?.classList.add('hidden'); return; }
+      const url = await fileToDataURL(file);
+      document.getElementById('reg-card-preview').src = url;
+      wrap?.classList.remove('hidden');
+    });
+
+    document.getElementById('member-register-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const cardFile = document.getElementById('reg-card-image')?.files?.[0];
+      const cardImage = await fileToDataURL(cardFile);
+      state.member = {
+        name: document.getElementById('reg-name').value.trim(),
+        number: document.getElementById('reg-number').value.trim(),
+        start: document.getElementById('reg-start').value,
+        end: document.getElementById('reg-end').value,
+        cardImage,
+      };
+      saveState();
+      renderMemberQR();
+      toast('تم حفظ صورة الكارنيه وتوليد كود QR بنجاح');
+    });
+
+    document.getElementById('clear-member-btn').addEventListener('click', () => {
+      state.member = null;
+      saveState();
+      renderMemberQR();
+      document.getElementById('reg-card-preview-wrap')?.classList.add('hidden');
+      document.getElementById('member-register-form')?.reset();
+    });
+
+    // معاينة صورة الشكوى
+    document.getElementById('c-image').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      const wrap = document.getElementById('c-image-preview-wrap');
+      if (!file) { wrap.classList.add('hidden'); return; }
+      const url = await fileToDataURL(file);
+      document.getElementById('c-image-preview').src = url;
+      wrap.classList.remove('hidden');
+    });
+
+    // إرسال شكوى جديدة
+    document.getElementById('complaint-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const imgFile = document.getElementById('c-image').files?.[0];
+      const image = await fileToDataURL(imgFile);
+      state.complaints.unshift({
+        id: 'c-' + Date.now(),
+        name: document.getElementById('c-name').value.trim(),
+        text: document.getElementById('c-text').value.trim(),
+        status: 'قيد المراجعة',
+        date: new Date().toISOString().slice(0, 10),
+        image,
+      });
+      saveState();
+      e.target.reset();
+      document.getElementById('c-image-preview-wrap').classList.add('hidden');
+      renderComplaints();
+      toast('تم إرسال الشكوى بنجاح');
+    });
+
+    // لوحة الأدمن المخفية
+    const pinModal = document.getElementById('admin-pin-modal');
+    const panelModal = document.getElementById('admin-panel-modal');
+
+    document.getElementById('hidden-admin-btn').addEventListener('click', () => {
+      pinModal.classList.remove('hidden');
+      pinModal.classList.add('flex');
+      document.getElementById('admin-pin-input').focus();
+    });
+    document.getElementById('close-pin-modal').addEventListener('click', () => {
+      pinModal.classList.add('hidden');
+      pinModal.classList.remove('flex');
+    });
+    document.getElementById('admin-pin-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (document.getElementById('admin-pin-input').value.trim() === ADMIN_PIN) {
+        document.getElementById('admin-pin-input').value = '';
+        pinModal.classList.add('hidden');
+        pinModal.classList.remove('flex');
+        panelModal.classList.remove('hidden');
+        panelModal.classList.add('flex');
+        renderComplaints();
+      } else {
+        toast('رمز الدخول غير صحيح');
+      }
+    });
+    document.getElementById('close-admin-panel').addEventListener('click', () => {
+      panelModal.classList.add('hidden');
+      panelModal.classList.remove('flex');
+    });
+
+    // نشر خبر جديد بالصورة من الأدمن
+    document.getElementById('admin-news-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const imgFile = document.getElementById('an-image').files?.[0];
+      const image = imgFile ? await fileToDataURL(imgFile) : 'https://placehold.co/600x360/007A3D/FFFFFF?text=El+Minia+SC';
+      state.news.unshift({
+        id: 'n-' + Date.now(),
+        title: document.getElementById('an-title').value.trim(),
+        body: document.getElementById('an-body').value.trim(),
+        date: new Date().toISOString().slice(0, 10),
+        image,
+      });
+      saveState();
+      e.target.reset();
+      renderNews();
+      renderHome();
+      toast('تم نشر الخبر بالصورة في تبويب أخبار النادي');
+    });
+
+    // عرض وتحديث شعار النادي
+    function renderClubLogo() {
+      const logoImg = document.getElementById('club-logo-img');
+      if (logoImg && state.clubLogo) {
+        logoImg.src = state.clubLogo;
+      }
+    }
+
+    document.getElementById('admin-logo-input')?.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const url = await fileToDataURL(file);
+      if (url) {
+        state.clubLogo = url;
+        saveState();
+        renderClubLogo();
+        toast('تم تحديث شعار النادي بنجاح');
+      }
+    });
+
+    document.getElementById('admin-logo-reset')?.addEventListener('click', () => {
+      state.clubLogo = 'نادي_المنيا_2.jpg';
+      saveState();
+      renderClubLogo();
+      toast('تمت استعادة الشعار الافتراضي');
+    });
+
+    // إضافة إعلان جديد بالصورة من الأدمن
+    document.getElementById('admin-ad-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const imgFile = document.getElementById('aa-image').files?.[0];
+      const image = imgFile ? await fileToDataURL(imgFile) : 'https://placehold.co/640x320/007A3D/FFFFFF?text=Ad+Banner';
+      state.ads.unshift({
+        id: 'ad-' + Date.now(),
+        sponsor: document.getElementById('aa-sponsor').value.trim(),
+        tag: document.getElementById('aa-tag').value.trim() || 'مساحة إعلانية',
+        offer: document.getElementById('aa-offer').value.trim(),
+        image,
+      });
+      state.adIndex = 0;
+      saveState();
+      e.target.reset();
+      renderAds();
+      toast('تم إضافة الإعلان بالصورة بنجاح');
+    });
+
+    // التهيئة الأولية
+    renderClubLogo();
+    switchTab(state.activeTab || 'home');
+    renderAds();
+    renderHome();
+    renderNews();
+    renderMemberQR();
+    renderComplaints();
+  </script>
+</body>
+</html>
