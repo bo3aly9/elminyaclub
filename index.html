@@ -44,7 +44,7 @@
     "alternateName": "بلص ستور",
     "description": "متجر آيفون جديد ومستعمل بضمان، بأسعار محدثة وأكواد لكل جهاز.",
     "image": "https://cdsassets.apple.com/live/7WUAS350/images/iphone/iphone-18-pro-max-colors.png",
-    "telephone": "+201558101030",
+    "telephone": "+201094144674",
     "currenciesAccepted": "EGP",
     "areaServed": { "@type": "Country", "name": "EG" },
     "address": { "@type": "PostalAddress", "addressCountry": "EG" },
@@ -477,11 +477,12 @@
       { id: '6', name: 'iPhone 6', series: '6-8', year: 2014, basePrice: 2600 },
     ];
 
-    const WHATSAPP_NUMBER = '201558101030';
+    const WHATSAPP_NUMBER = '201094144674';
     // أي رقم قديم متخزن في Firestore بيتحول تلقائياً للرقم الرسمي
+    const LEGACY_STORE_PHONES = ['201558101030', '01558101030'];
     const waPhone = (p) => {
       const d = String(p || '').replace(/[^\d]/g, '');
-      if (!d || d.endsWith('1009316827')) return WHATSAPP_NUMBER;
+      if (!d || d.endsWith('1009316827') || LEGACY_STORE_PHONES.indexOf(d) !== -1) return WHATSAPP_NUMBER;
       return d;
     };
     const PLUS_STORE_SOCIAL_URL = 'https://linktr.ee/Plus_Store_';
@@ -491,7 +492,7 @@
       { platform: 'facebook',  label: 'فيسبوك',  handle: 'plusstoreminya', url: 'https://www.facebook.com/plusstoreminya' },
       { platform: 'instagram', label: 'إنستجرام', handle: 'plus_store_22',   url: 'https://instagram.com/plus_store_22' },
       { platform: 'tiktok',    label: 'تيك توك',  handle: '@plus12121',      url: 'https://www.tiktok.com/@plus12121' },
-      { platform: 'whatsapp',  label: 'واتساب',   handle: '01558101030',     url: 'https://api.whatsapp.com/send?phone=201558101030' }
+      { platform: 'whatsapp',  label: 'واتساب',   handle: '01094144674',     url: 'https://api.whatsapp.com/send?phone=201094144674' }
     ];
 
     const BRAND_ICONS = {
