@@ -1487,8 +1487,27 @@
     function saveState() {
       try {
         localStorage.setItem(DB_KEY, JSON.stringify(state));
+        return true;
       } catch (e) {
-        toast('مساحة التخزين المحلية ممتلئة، جرب صورة أصغر حجمًا');
+        /* v36.2: لو مساحة المتصفح اتملت، منخزّنش الصور في الكاش المحلي —
+           قاعدة البيانات هي المصدر، فالصور بتتحمّل منها عادي. */
+        try {
+          const slim = JSON.parse(JSON.stringify(state));
+          const strip = (o) => {
+            if (!o || typeof o !== 'object') return;
+            Object.keys(o).forEach((k) => {
+              const v = o[k];
+              if (typeof v === 'string' && v.slice(0, 5) === 'data:') o[k] = '';
+              else if (v && typeof v === 'object') strip(v);
+            });
+          };
+          strip(slim);
+          localStorage.setItem(DB_KEY, JSON.stringify(slim));
+          return true;
+        } catch (e2) {
+          try { localStorage.removeItem(DB_KEY); } catch (e3) {}
+          return false;
+        }
       }
     }
 
@@ -1711,7 +1730,7 @@
         // ضغط كل صورة قبل الحفظ: 900px للصور العادية (JPEG 0.75)، و500px للـ PNG
         // عشان الشفافية (زي شعار النادي) متتحولش لخلفية سوداء.
         const isPng = /png$/i.test(file.type) || /\.png$/i.test(file.name || '');
-        const maxSide = isPng ? 500 : 900;
+        const maxSide = isPng ? 500 : 800;
         try {
           const img = new Image();
           const url = URL.createObjectURL(file);
@@ -1724,7 +1743,7 @@
               c.width = w; c.height = h;
               c.getContext('2d').drawImage(img, 0, 0, w, h);
               URL.revokeObjectURL(url);
-              resolve(isPng ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.75));
+              resolve(isPng ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.7));
             } catch (err) { URL.revokeObjectURL(url); plain(); }
           };
           img.onerror = () => { URL.revokeObjectURL(url); plain(); };
