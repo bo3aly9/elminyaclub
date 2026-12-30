@@ -1111,10 +1111,26 @@
       </div>
       <p class="xs muted" style="margin-bottom:12px">دخول لوحة الإدارة بحساب الأدمن المسجّل في Firebase.</p>
       <form id="admin-login-form" class="stack gap-3">
-        <input id="admin-email" type="email" required placeholder="admin@elminia.sc" autocomplete="username" class="input" style="direction:ltr;text-align:left" />
-        <input id="admin-password" type="password" required placeholder="كلمة السر" autocomplete="current-password" class="input" style="direction:ltr;text-align:left" />
+        <div class="field">
+          <label for="admin-email">اسم المستخدم</label>
+          <input id="admin-email" type="text" required placeholder="admin" autocomplete="username" class="input" style="direction:ltr;text-align:left" />
+        </div>
+        <div class="field">
+          <label for="admin-password">كلمة السر</label>
+          <input id="admin-password" type="password" required placeholder="••••••" autocomplete="current-password" class="input" style="direction:ltr;text-align:left" />
+        </div>
         <button id="admin-login-btn" type="submit" class="btn btn-green btn-block">دخول</button>
         <p id="admin-login-msg" class="xs" style="color:#FF8FA0;min-height:1.1em;margin:0"></p>
+        <p class="xs muted" style="margin:0;line-height:1.9">الدخول بيوزر و باسورد. اليوزر بيتحوّل تلقائيًا لإيميل داخلي <b style="direction:ltr;display:inline-block">user@elminia.sc</b> — مش لازم إيميل حقيقي.</p>
+        <button type="button" id="admin-bootstrap-link" class="btn btn-ghost btn-sm">أول تشغيل؟ إنشاء أول سوبر أدمن</button>
+      </form>
+      <form id="admin-bootstrap-form" class="stack gap-3" style="display:none;margin-top:14px;border-top:1px solid var(--line);padding-top:14px">
+        <p class="xs" style="margin:0;color:#FFD166;line-height:1.9">ده بيشتغل مرة واحدة بس لما ميكونش فيه أي أدمن على الموقع. اختار يوزر و باسورد للسوبر أدمن الأول.</p>
+        <input id="bs-username" type="text" required placeholder="اسم المستخدم (admin)" class="input" style="direction:ltr;text-align:left" />
+        <input id="bs-password" type="password" required placeholder="كلمة السر (٦ حروف على الأقل)" autocomplete="new-password" class="input" style="direction:ltr;text-align:left" />
+        <input id="bs-password2" type="password" required placeholder="تأكيد كلمة السر" autocomplete="new-password" class="input" style="direction:ltr;text-align:left" />
+        <button id="admin-bootstrap-btn" type="submit" class="btn btn-gold btn-block">إنشاء أول سوبر أدمن</button>
+        <p id="admin-bootstrap-msg" class="xs" style="color:#FF8FA0;min-height:1.1em;margin:0"></p>
       </form>
     </div>
   </div>
@@ -1126,6 +1142,7 @@
         <div>
           <h3 style="font-size:1rem;color:#5BE3A0;display:flex;align-items:center;gap:9px"><img class="club-logo-src adm-logo" alt="شعار النادي" />إدارة موقع نادي المنيا (الأدمن)</h3>
           <p class="xs muted">نشر أخبار بالصور، إدارة الشكاوى، وتحديث المساحات الإعلانية</p>
+          <p id="admin-role-badge" class="xs" style="margin-top:6px"></p>
         </div>
         <div class="row gap-2" style="align-items:center;flex:0 0 auto">
           <button id="admin-signout" type="button" class="btn btn-ghost btn-sm">خروج</button>
@@ -1134,17 +1151,19 @@
       </div>
       <p id="db-status" class="xs" style="margin-bottom:10px;font-weight:800"></p>
 
-      <div class="adm-block">
-        <h4>نشر خبر جديد بصورة (يظهر في التبويب الثاني)</h4>
+      <div class="adm-block" data-perm="content">
+        <h4 id="admin-news-title">نشر خبر جديد بصورة (يظهر في التبويب الثاني)</h4>
         <form id="admin-news-form" class="stack gap-2">
+          <input type="hidden" id="an-edit-id" value="" />
           <input id="an-title" type="text" required placeholder="عنوان الخبر..." class="input" />
           <textarea id="an-body" rows="3" required placeholder="تفاصيل الخبر..." class="input"></textarea>
           <input id="an-image" type="file" accept="image/*" class="input" />
-          <button type="submit" class="btn btn-green btn-sm" style="align-self:flex-start">نشر الخبر الآن</button>
+          <button id="an-submit" type="submit" class="btn btn-green btn-sm" style="align-self:flex-start">نشر الخبر الآن</button>
         </form>
+        <div id="admin-news-list" class="stack gap-2" style="margin-top:12px"></div>
       </div>
 
-      <div class="adm-block">
+      <div class="adm-block" data-perm="super">
         <h4>تحديث شعار النادي (اللوجو)</h4>
         <div class="row gap-2" style="flex-wrap:wrap">
           <input id="admin-logo-input" type="file" accept="image/*" class="input grow" />
@@ -1152,7 +1171,7 @@
         </div>
       </div>
 
-      <div class="adm-block">
+      <div class="adm-block" data-perm="super">
         <h4 id="admin-ad-title">إضافة مساحة إعلانية جديدة (صورة / بانر)</h4>
         <form id="admin-ad-form" class="stack gap-2">
           <input type="hidden" id="aa-edit-id" value="" />
@@ -1173,7 +1192,7 @@
         <div id="admin-ads-list" class="stack gap-2" style="margin-top:12px"></div>
       </div>
 
-      <div class="adm-block">
+      <div class="adm-block" data-perm="members">
         <h4 id="admin-member-title">إضافة عضو جديد</h4>
         <p class="xs muted" style="margin-bottom:10px;line-height:1.8">الأعضاء بيتضافوا من هنا بس (التسجيل الذاتي مقفول). البحث في تاب الأعضاء بيشتغل بكود العضوية بس.</p>
         <form id="admin-member-form" class="stack gap-2">
@@ -1199,7 +1218,7 @@
         <div id="admin-members-list" class="stack gap-2" style="margin-top:12px"></div>
       </div>
 
-      <div class="adm-block">
+      <div class="adm-block" data-perm="super">
         <h4>إعلانات الهيدر — سلايدر (٣ إعلانات)</h4>
         <p class="xs muted" style="margin-bottom:10px;line-height:1.8">ارفع صورة لكل إعلان وحط اللينك بتاعه. السلايدر بيتقلب لوحده كل ٤.٥ ثانية في المساحتين (يمين وشمال)، وبيقف لما الماوس يوقف عليه أو لما تلمسه على الموبايل. لو مفيش صور، المكان بيفضل فاضي زي دلوقتي.</p>
         <form id="admin-headad-form" class="stack gap-2">
@@ -1223,7 +1242,7 @@
         <div id="ha-preview" class="stack gap-2" style="margin-top:12px"></div>
       </div>
 
-      <div class="adm-block">
+      <div class="adm-block" data-perm="super">
         <h4>مساحات إعلانية داخل الصفحات (أخبار / أعضاء / شكاوى)</h4>
         <form id="admin-pagead-form" class="stack gap-3">
           <div class="grid-2">
@@ -1270,7 +1289,7 @@
       </div>
 
       <!-- v35: إدارة الأنشطة الرياضية -->
-      <div class="adm-block">
+      <div class="adm-block" data-perm="content">
         <h4 id="admin-act-title">إضافة نشاط رياضي (صورة + نبذة)</h4>
         <p class="xs muted" style="margin-bottom:10px;line-height:1.8">كل نشاط بيظهر في الرئيسية كارت بصورة ونبذة قصيرة. لو الصورة فاضية الكارت بيرجع لشكل الأيقونة القديم.</p>
         <form id="admin-act-form" class="stack gap-2">
@@ -1307,7 +1326,7 @@
       </div>
 
       <!-- v35: إدارة مباراة اليوم -->
-      <div class="adm-block">
+      <div class="adm-block" data-perm="content">
         <h4 id="admin-md-title">إضافة مباراة (كارت مباراة اليوم)</h4>
         <p class="xs muted" style="margin-bottom:10px;line-height:1.8">الكارت بيظهر في الرئيسية في يوم المباراة بس. لو مفيش مباراة بتاريخ النهاردة الكارت ميبانش خالص.</p>
         <form id="admin-md-form" class="stack gap-2">
@@ -1339,7 +1358,27 @@
         <div id="admin-md-list" class="stack gap-2" style="margin-top:12px"></div>
       </div>
 
-      <div class="adm-block" style="margin-bottom:0">
+      <div class="adm-block" data-perm="super" id="adm-users-block">
+        <h4 id="admin-user-title">إدارة حسابات الأدمن</h4>
+        <p class="xs muted" style="margin-bottom:10px;line-height:1.9">سوبر أدمن بس. كل حساب ليه يوزر و باسورد و دور: <b>محرر</b> (أخبار و مباريات و أنشطة)، <b>عضويات</b> (الأعضاء بس)، <b>سوبر أدمن</b> (كل حاجة).</p>
+        <form id="admin-user-form" class="stack gap-2">
+          <div class="grid-2">
+            <input id="au-username" type="text" required placeholder="اسم المستخدم (حروف إنجليزي وأرقام)" class="input" style="direction:ltr;text-align:left" />
+            <input id="au-password" type="password" required placeholder="كلمة السر (٦ حروف على الأقل)" autocomplete="new-password" class="input" style="direction:ltr;text-align:left" />
+          </div>
+          <select id="au-role" class="input">
+            <option value="editor">محرر — أخبار و مباريات و أنشطة</option>
+            <option value="members">عضويات — الأعضاء بس</option>
+            <option value="super">سوبر أدمن — كل حاجة</option>
+          </select>
+          <button type="submit" id="au-submit" class="btn btn-green btn-sm" style="align-self:flex-start">إضافة الحساب</button>
+          <p id="admin-user-msg" class="xs" style="color:#FF8FA0;min-height:1.1em;margin:0"></p>
+        </form>
+        <div id="admin-users-list" class="stack gap-2" style="margin-top:12px"></div>
+        <p class="xs muted" style="margin-top:10px;line-height:1.9">التعطيل بيقفل الدخول فورًا و بيمنع القواعد أي كتابة. الحذف بيشيل صلاحية الحساب من الموقع نهائيًا.</p>
+      </div>
+
+      <div class="adm-block" data-perm="super" style="margin-bottom:0">
         <h4>الشكاوى والطلبات الواردة</h4>
         <div id="admin-complaints-list" class="stack gap-2"></div>
       </div>
@@ -1634,6 +1673,7 @@
     let seededOnce = false;
     async function dbSeedIfNeeded() {
       if (!fbReady || !fbAuth || !fbAuth.currentUser || seededOnce) return;
+      if (!adminProfile || adminProfile.role !== 'super') return;
       seededOnce = true;
       const jobs = [];
       if (dbEmpty.news && state.news.length) state.news.forEach((n, i) => jobs.push(dbSaveNews(n, state.news.length - i)));
@@ -2748,7 +2788,12 @@
 
     $('head-admin-btn')?.addEventListener('click', () => $('hidden-admin-btn').click());
     $('hidden-admin-btn').addEventListener('click', () => {
-      if (fbAuth && fbAuth.currentUser) { openModal(panelModal); refreshAdminPanel(); return; }
+      if (fbAuth && fbAuth.currentUser && adminProfile) { openModal(panelModal); refreshAdminPanel(); return; }
+      if (fbAuth && fbAuth.currentUser && !adminProfile) {
+        try { fbAuth.signOut(); } catch (e) {}
+        adminProfile = null;
+        applyRoleUI();
+      }
       openModal(pinModal);
       setTimeout(() => $('admin-email')?.focus(), 120);
     });
@@ -2757,6 +2802,7 @@
     panelModal.addEventListener('click', (e) => { if (e.target === panelModal) closeModal(panelModal); });
 
     function refreshAdminPanel() {
+      applyRoleUI();
       renderComplaints();
       renderAds();
       fillPageAdForm();
@@ -2764,9 +2810,10 @@
       renderMemberAdmin();
       renderActAdmin();
       renderMatchAdmin();
-      loadComplaintsForAdmin();
+      renderNewsAdmin();
+      if (adminProfile && adminProfile.role === 'super') { loadComplaintsForAdmin(); loadAdminUsers(); }
       if ($('md-date') && !$('md-date').value) $('md-date').value = localTodayISO();
-      if (!window.__membersMigrated) {
+      if (adminProfile && (adminProfile.role === 'super' || adminProfile.role === 'members') && !window.__membersMigrated) {
         window.__membersMigrated = true;
         migrateMemberDocs().then((n) => {
           if (n) toast('تم ترحيل ' + n + ' عضو للنظام الجديد');
@@ -2794,23 +2841,34 @@
       e.preventDefault();
       const msg = $('admin-login-msg');
       const btn = $('admin-login-btn');
-      const email = ($('admin-email').value || '').trim();
+      const email = usernameToEmail($('admin-email').value);
       const pass = $('admin-password').value || '';
       if (msg) msg.textContent = '';
       if (!fbReady || !fbAuth) {
         if (msg) msg.textContent = 'Firebase مش متاح: ' + (fbErr || 'تحقق من الاتصال');
         return;
       }
+      if (!email) { if (msg) msg.textContent = 'اكتب اسم المستخدم'; return; }
       if (btn) { btn.disabled = true; btn.textContent = 'جاري الدخول…'; }
       try {
-        await fbAuth.signInWithEmailAndPassword(email, pass);
+        const cred = await fbAuth.signInWithEmailAndPassword(email, pass);
+        const prof = await resolveAdminProfile(cred.user);
+        if (!prof || prof.error) {
+          try { await fbAuth.signOut(); } catch (e2) {}
+          adminProfile = null;
+          applyRoleUI();
+          if (msg) msg.textContent = (prof && prof.error === 'disabled')
+            ? 'الحساب ده متوقف — كلم السوبر أدمن'
+            : 'الحساب ده مش مضاف كأدمن على الموقع — كلم السوبر أدمن';
+          return;
+        }
         $('admin-password').value = '';
         closeModal(pinModal);
         await dbLoadAll();
         await dbSeedIfNeeded();
         openModal(panelModal);
         refreshAdminPanel();
-        toast('أهلاً — تم تسجيل الدخول');
+        toast('أهلاً ' + (adminProfile.username || '') + ' — ' + ROLE_LABELS[adminProfile.role]);
       } catch (err) {
         const code = (err && err.code) || '';
         if (msg) msg.textContent = AUTH_ERRORS[code] || ('تعذر الدخول: ' + (code || 'خطأ غير معروف'));
@@ -2826,11 +2884,16 @@
     });
 
     if (fbAuth) {
-      fbAuth.onAuthStateChanged((user) => {
+      fbAuth.onAuthStateChanged(async (user) => {
         adminUser = user || null;
-        document.body.classList.toggle('admin-on', !!user);
+        if (user) {
+          await resolveAdminProfile(user);
+        } else {
+          adminProfile = null;
+          applyRoleUI();
+        }
         const out = $('admin-signout');
-        if (out) out.style.display = user ? '' : 'none';
+        if (out) out.style.display = (user && adminProfile) ? '' : 'none';
         if (!user && panelModal.classList.contains('open')) closeModal(panelModal);
       });
     }
@@ -2838,19 +2901,39 @@
 
     $('admin-news-form').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const editId = ($('an-edit-id') && $('an-edit-id').value) || '';
+      const title = $('an-title').value.trim();
+      const body = $('an-body').value.trim();
       const imgFile = $('an-image').files?.[0];
-      const image = imgFile ? await fileToDataURL(imgFile) : 'https://placehold.co/600x360/007A3D/FFFFFF?text=El+Minia+SC';
+      const image = imgFile ? await fileToDataURL(imgFile) : '';
+      if (editId) {
+        const item = (state.news || []).find((x) => x.id === editId);
+        if (!item) return;
+        item.title = title;
+        item.body = body;
+        if (image) item.image = image;
+        saveState();
+        e.target.reset();
+        if ($('an-edit-id')) $('an-edit-id').value = '';
+        if ($('an-submit')) $('an-submit').textContent = 'نشر الخبر الآن';
+        if ($('admin-news-title')) $('admin-news-title').textContent = 'نشر خبر جديد بصورة (يظهر في التبويب الثاني)';
+        renderNews(); renderHome(); renderNewsAdmin();
+        const ok = await dbSaveNews(item);
+        toast(ok ? 'تم حفظ تعديل الخبر' : 'التعديل اتحفظ على جهازك بس — ' + fbErrText(dbLastError));
+        return;
+      }
       state.news.unshift({
         id: 'n-' + Date.now(),
-        title: $('an-title').value.trim(),
-        body: $('an-body').value.trim(),
+        title,
+        body,
         date: new Date().toISOString().slice(0, 10),
-        image,
+        image: image || 'https://placehold.co/600x360/007A3D/FFFFFF?text=El+Minia+SC',
       });
       saveState();
       e.target.reset();
       renderNews();
       renderHome();
+      renderNewsAdmin();
       dbSaveNews(state.news[0]).then((ok) => {
         toast(ok ? 'تم نشر الخبر بالصورة في تبويب أخبار النادي' : 'الخبر اتحفظ على جهازك بس — ' + fbErrText(dbLastError));
       });
@@ -3131,6 +3214,286 @@
     dbLoadAll();
     setTimeout(() => movePill(document.querySelector('.nav-tab.active')), 120);
     window.addEventListener('load', () => movePill(document.querySelector('.nav-tab.active')));
+
+    /* ================= v36: الأدوار و الصلاحيات ================= */
+    var ROLE_LABELS = { super: 'سوبر أدمن', editor: 'محرر', members: 'عضويات' };
+    var ROLE_PERMS = { super: ['content', 'members', 'super'], editor: ['content'], members: ['members'] };
+    var adminProfile = null;
+    var adminUsers = [];
+    var ADMIN_DOMAIN = '@elminia.sc';
+
+    function usernameToEmail(raw) {
+      var v = String(raw == null ? '' : raw).trim();
+      if (!v) return '';
+      return v.indexOf('@') > -1 ? v.toLowerCase() : v.toLowerCase().replace(/\s+/g, '') + ADMIN_DOMAIN;
+    }
+
+    async function fetchMyAdmin(uid) {
+      if (!fbReady || !fbDb || !uid) return null;
+      try {
+        var snap = await fbDb.collection('admins').doc(uid).get();
+        return snap.exists ? Object.assign({ id: snap.id }, snap.data() || {}) : null;
+      } catch (e) { dbLastError = errCode(e); return null; }
+    }
+
+    async function resolveAdminProfile(user) {
+      adminProfile = null;
+      if (!user) { applyRoleUI(); return null; }
+      var doc = await fetchMyAdmin(user.uid);
+      if (!doc) { applyRoleUI(); return { error: 'no-role' }; }
+      if (doc.active === false) { applyRoleUI(); return { error: 'disabled' }; }
+      adminProfile = {
+        uid: user.uid,
+        role: doc.role || 'editor',
+        username: doc.username || String(user.email || '').split('@')[0],
+      };
+      applyRoleUI();
+      return adminProfile;
+    }
+
+    function applyRoleUI() {
+      var role = adminProfile ? adminProfile.role : null;
+      var perms = ROLE_PERMS[role] || [];
+      document.querySelectorAll('#admin-panel-modal .adm-block[data-perm]').forEach(function (b) {
+        b.style.display = perms.indexOf(b.getAttribute('data-perm')) > -1 ? '' : 'none';
+      });
+      var badge = $('admin-role-badge');
+      if (badge) {
+        badge.textContent = role ? ('الداخل: ' + (adminProfile.username || '') + ' — ' + (ROLE_LABELS[role] || role)) : '';
+        badge.style.color = role === 'super' ? '#5BE3A0' : (role ? '#FFD166' : '');
+        badge.style.fontWeight = '800';
+      }
+      document.body.classList.toggle('admin-on', !!role);
+    }
+
+    /* ---- إدارة الحسابات (سوبر أدمن) ---- */
+    async function loadAdminUsers() {
+      if (!fbReady || !fbDb || !adminProfile || adminProfile.role !== 'super') return;
+      try {
+        var snap = await fbDb.collection('admins').get();
+        adminUsers = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data() || {}); });
+        renderAdminUsers();
+      } catch (e) {
+        dbLastError = errCode(e);
+        var list = $('admin-users-list');
+        if (list) list.innerHTML = '<p class="xs" style="color:#FF8FA0">مش قادر أقرأ الحسابات — ' + esc(fbErrText(dbLastError)) + '</p>';
+      }
+    }
+
+    function renderAdminUsers() {
+      var list = $('admin-users-list');
+      if (!list) return;
+      if (!adminUsers.length) { list.innerHTML = '<div class="empty">مفيش حسابات لسه — ضيف أول حساب من الفورم فوق.</div>'; return; }
+      list.innerHTML = adminUsers.map(function (u) {
+        var isMe = adminProfile && adminProfile.uid === u.id;
+        var role = u.role || 'editor';
+        var opts = ['editor', 'members', 'super'].map(function (r) {
+          return '<option value="' + r + '"' + (r === role ? ' selected' : '') + '>' + ROLE_LABELS[r] + '</option>';
+        }).join('');
+        return '<div class="adm-row" data-uid="' + esc(u.id) + '">' +
+          '<div class="row gap-2 grow" style="min-width:0;flex-wrap:wrap">' +
+            '<b class="b" style="font-size:.78rem">' + esc(u.username || u.email || u.id) + '</b>' +
+            '<span class="xs muted">' + esc(ROLE_LABELS[role] || role) + ' · ' + (u.active === false ? 'متوقف' : 'نشط') + (isMe ? ' · انت' : '') + '</span>' +
+          '</div>' +
+          '<div class="row gap-1" style="flex:0 0 auto;flex-wrap:wrap">' +
+            '<select class="input" data-act="role" style="width:auto;padding:6px 8px;font-size:.74rem">' + opts + '</select>' +
+            '<button type="button" class="btn btn-ghost btn-sm" data-act="toggle">' + (u.active === false ? 'تفعيل' : 'تعطيل') + '</button>' +
+            (isMe ? '' : '<button type="button" class="btn btn-sm" data-act="del" style="background:rgba(200,16,46,.14);color:#FF8FA0;border:1px solid rgba(200,16,46,.3)">حذف</button>') +
+          '</div></div>';
+      }).join('');
+    }
+
+    $('admin-users-list')?.addEventListener('change', async (e) => {
+      var sel = e.target.closest ? e.target.closest('select[data-act="role"]') : null;
+      if (!sel) return;
+      var row = sel.closest('[data-uid]');
+      if (!row) return;
+      var uid = row.getAttribute('data-uid');
+      var role = sel.value;
+      if (adminProfile && uid === adminProfile.uid && role !== 'super') {
+        toast('مش ممكن تشيل دور السوبر من حسابك انت');
+        renderAdminUsers();
+        return;
+      }
+      var ok = await dbSet('admins', uid, { role: role });
+      if (ok) { var t = adminUsers.find(function (u) { return u.id === uid; }); if (t) t.role = role; }
+      toast(ok ? 'تم تغيير الدور لـ ' + ROLE_LABELS[role] : 'مش متحفظ — ' + fbErrText(dbLastError));
+      renderAdminUsers();
+    });
+
+    $('admin-users-list')?.addEventListener('click', async (e) => {
+      var btn = e.target.closest ? e.target.closest('button[data-act]') : null;
+      if (!btn) return;
+      var row = btn.closest('[data-uid]');
+      if (!row) return;
+      var uid = row.getAttribute('data-uid');
+      var act = btn.getAttribute('data-act');
+      var target = adminUsers.find(function (u) { return u.id === uid; });
+      if (!target) return;
+      if (adminProfile && uid === adminProfile.uid) { toast('ده حسابك انت — عدّله من Firebase Console'); return; }
+      if (act === 'toggle') {
+        var nextActive = target.active === false;
+        var ok = await dbSet('admins', uid, { active: !!nextActive });
+        if (ok) target.active = nextActive;
+        toast(ok ? (nextActive ? 'تم تفعيل الحساب' : 'تم تعطيل الحساب') : 'مش متحفظ — ' + fbErrText(dbLastError));
+        renderAdminUsers();
+      } else if (act === 'del') {
+        if (!confirm('حذف حساب ' + (target.username || '') + ' نهائيًا؟')) return;
+        var ok2 = await fbDelDoc('admins', uid);
+        if (ok2) adminUsers = adminUsers.filter(function (u) { return u.id !== uid; });
+        toast(ok2 ? 'تم حذف الحساب' : 'مش قادر أحذف — ' + fbErrText(dbLastError));
+        renderAdminUsers();
+      }
+    });
+
+    function signupErrorText(err) {
+      var code = String((err && (err.code || err.message)) || '');
+      if (code.indexOf('EMAIL_EXISTS') > -1) return 'اليوزر ده مستخدم قبل كده';
+      if (code.indexOf('WEAK_PASSWORD') > -1) return 'كلمة السر ضعيفة — ٦ حروف على الأقل';
+      if (code.indexOf('OPERATION_NOT_ALLOWED') > -1) return 'تسجيل الحسابات مقفول في Firebase Auth — فعّل Email/Password من الكونسول';
+      if (code.indexOf('PERMISSION_DENIED') > -1) return 'مش مسموح — قواعد Firestore رافضة العملية';
+      if (code.indexOf('INVALID_EMAIL') > -1) return 'اسم المستخدم غير صالح';
+      if (code.indexOf('auth/email-already-in-use') > -1) return 'اليوزر ده مستخدم قبل كده';
+      return 'تعذر إنشاء الحساب: ' + (code || 'خطأ غير معروف');
+    }
+
+    async function createAuthUser(username, password) {
+      var token = await fbAuth.currentUser.getIdToken();
+      var res = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + encodeURIComponent(FIREBASE_CONFIG.apiKey), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+        body: JSON.stringify({ email: usernameToEmail(username), password: password, returnSecureToken: false }),
+      });
+      var data = await res.json().catch(function () { return {}; });
+      if (!res.ok) {
+        var m = (data && data.error && data.error.message) || 'signup-failed';
+        var err = new Error(m);
+        err.code = m;
+        throw err;
+      }
+      return data.localId;
+    }
+
+    $('admin-user-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      var msg = $('admin-user-msg');
+      if (msg) msg.textContent = '';
+      if (!adminProfile || adminProfile.role !== 'super') { if (msg) msg.textContent = 'سوبر أدمن بس'; return; }
+      var username = ($('au-username').value || '').trim().toLowerCase();
+      var pass = $('au-password').value || '';
+      var role = $('au-role').value || 'editor';
+      if (!/^[a-z0-9._-]{3,24}$/.test(username)) { if (msg) msg.textContent = 'اسم المستخدم بحروف إنجليزي وأرقام بس (٣ حروف على الأقل)'; return; }
+      if (pass.length < 6) { if (msg) msg.textContent = 'كلمة السر ٦ حروف على الأقل'; return; }
+      var btn = $('au-submit');
+      if (btn) { btn.disabled = true; btn.textContent = 'جاري الإنشاء…'; }
+      try {
+        var uid = await createAuthUser(username, pass);
+        var ok = await dbSet('admins', uid, { username: username, role: role, active: true, email: usernameToEmail(username), createdAt: Date.now() });
+        if (!ok) {
+          if (msg) msg.textContent = 'الحساب اتعمل بس الدور مش متحفظ — ' + fbErrText(dbLastError);
+        } else {
+          toast('تم إنشاء حساب ' + username + ' (' + ROLE_LABELS[role] + ')');
+          e.target.reset();
+          await loadAdminUsers();
+        }
+      } catch (err) {
+        if (msg) msg.textContent = signupErrorText(err);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'إضافة الحساب'; }
+      }
+    });
+
+    /* ---- أول سوبر أدمن ---- */
+    $('admin-bootstrap-link')?.addEventListener('click', () => {
+      var box = $('admin-bootstrap-form');
+      if (!box) return;
+      box.style.display = box.style.display === 'none' ? '' : 'none';
+    });
+
+    $('admin-bootstrap-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      var msg = $('admin-bootstrap-msg');
+      var btn = $('admin-bootstrap-btn');
+      if (msg) msg.textContent = '';
+      var username = ($('bs-username').value || '').trim().toLowerCase();
+      var pass = $('bs-password').value || '';
+      var pass2 = $('bs-password2').value || '';
+      if (!/^[a-z0-9._-]{3,24}$/.test(username)) { if (msg) msg.textContent = 'اسم المستخدم بحروف إنجليزي وأرقام بس (٣ حروف على الأقل)'; return; }
+      if (pass.length < 6) { if (msg) msg.textContent = 'كلمة السر ٦ حروف على الأقل'; return; }
+      if (pass !== pass2) { if (msg) msg.textContent = 'كلمة السر مش متطابقة'; return; }
+      if (!fbReady || !fbAuth) { if (msg) msg.textContent = 'Firebase مش متاح'; return; }
+      if (btn) { btn.disabled = true; btn.textContent = 'جاري الإنشاء…'; }
+      try {
+        var cred = await fbAuth.createUserWithEmailAndPassword(usernameToEmail(username), pass);
+        var ok = await dbSet('admins', cred.user.uid, { username: username, role: 'super', active: true, email: usernameToEmail(username), createdAt: Date.now() });
+        if (!ok) {
+          if (msg) msg.textContent = 'الحساب اتعمل بس مش قادر أحفظ دوره — ' + fbErrText(dbLastError) + ' — فعّل سطر bootstrap في ملف القواعد';
+          return;
+        }
+        await resolveAdminProfile(cred.user);
+        closeModal(pinModal);
+        openModal(panelModal);
+        refreshAdminPanel();
+        toast('تم إنشاء أول سوبر أدمن — ' + username);
+      } catch (err) {
+        var code = (err && err.code) || '';
+        var t = AUTH_ERRORS[code] || signupErrorText(err);
+        if (code === 'auth/email-already-in-use') t = 'اليوزر ده مستخدم قبل كده';
+        if (code === 'permission-denied') t = 'قواعد Firestore رافضة إنشاء أول أدمن — فعّل سطر bootstrap في ملف القواعد (firestore-rules-v36.txt) أو اتبع خطوات Firebase Console.';
+        if (msg) msg.textContent = t;
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'إنشاء أول سوبر أدمن'; }
+      }
+    });
+
+    /* ---- قائمة الأخبار (تعديل/حذف) ---- */
+    function renderNewsAdmin() {
+      var list = $('admin-news-list');
+      if (!list) return;
+      var items = (state.news || []).slice(0, 30);
+      if (!items.length) { list.innerHTML = '<div class="empty">مفيش أخبار منشورة.</div>'; return; }
+      list.innerHTML = items.map(function (n) {
+        return '<div class="adm-row" data-nid="' + esc(n.id) + '">' +
+          '<div class="row gap-2 grow" style="min-width:0">' +
+            '<div style="min-width:0">' +
+              '<p class="b" style="font-size:.76rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(n.title) + '</p>' +
+              '<p class="xs muted">' + esc(n.date || '') + '</p>' +
+            '</div></div>' +
+          '<div class="row gap-1" style="flex:0 0 auto">' +
+            '<button type="button" class="btn btn-ghost btn-sm" data-nact="edit">تعديل</button>' +
+            '<button type="button" class="btn btn-sm" data-nact="del" style="background:rgba(200,16,46,.14);color:#FF8FA0;border:1px solid rgba(200,16,46,.3)">حذف</button>' +
+          '</div></div>';
+      }).join('');
+    }
+
+    $('admin-news-list')?.addEventListener('click', async (e) => {
+      var btn = e.target.closest ? e.target.closest('button[data-nact]') : null;
+      if (!btn) return;
+      var row = btn.closest('[data-nid]');
+      if (!row) return;
+      var id = row.getAttribute('data-nid');
+      var act = btn.getAttribute('data-nact');
+      var item = (state.news || []).find(function (x) { return x.id === id; });
+      if (!item) return;
+      if (act === 'edit') {
+        if ($('an-edit-id')) $('an-edit-id').value = id;
+        if ($('an-title')) $('an-title').value = item.title || '';
+        if ($('an-body')) $('an-body').value = item.body || '';
+        if ($('an-submit')) $('an-submit').textContent = 'حفظ التعديل';
+        if ($('admin-news-title')) $('admin-news-title').textContent = 'تعديل خبر منشور';
+        $('admin-news-form')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      } else if (act === 'del') {
+        if (!confirm('حذف الخبر نهائيًا؟')) return;
+        state.news = (state.news || []).filter(function (x) { return x.id !== id; });
+        saveState(); renderNews(); renderHome(); renderNewsAdmin();
+        var ok = await fbDelDoc('news', id);
+        toast(ok ? 'تم حذف الخبر' : 'الخبر اتشال من جهازك بس — ' + fbErrText(dbLastError));
+      }
+    });
+
+    /* افتراضيًا مفيش أي قسم ظاهر لحد ما الدور يتحدد */
+    applyRoleUI();
+
     document.fonts?.ready?.then(() => movePill(document.querySelector('.nav-tab.active')));
   </script>
 </body>
