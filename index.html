@@ -39,6 +39,12 @@
     }
   </script>
   <!-- ============================================================
+       v39 — ٣٠ ديسمبر ٢٠٢٦
+       • تفاصيل المباراة القادمة بقت جوه الموقع (نافذة) — مفيش لينك بيطلّع على فى جول
+       • ترتيب الفريقين، آخر نتايج المنيا و الخصم، و المواجهات المباشرة
+       • زرار «أضف للتقويم» بيولّد ملف ICS من بيانات المباراة نفسها
+       ============================================================ -->
+  <!-- ============================================================
        v38 — ٣٠ ديسمبر ٢٠٢٦
        • كارت «المباراة القادمة» في الرئيسية (خصم/تاريخ/ملعب/عدّاد أيام)
        • مواعيد المباريات الجاية من صفحة المنيا في فى جول
@@ -765,9 +771,10 @@
     html[data-theme="light"] .nc-when.soon { color: #076B40; }
     .nc-body { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; margin-top: 16px; }
     .nc-side { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; min-width: 0; }
-    .nc-crest { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 1.1rem; color: #EAF6EE; background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, .18), transparent 60%), linear-gradient(160deg, var(--green-2), var(--green-deep)); border: 1px solid rgba(255, 255, 255, .14); box-shadow: 0 10px 22px -14px #000; }
-    .nc-crest.logo { background: #fff; padding: 3px; }
-    .nc-crest img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; display: block; }
+    .nc-crest { position: relative; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 1.1rem; color: #EAF6EE; background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, .18), transparent 60%), linear-gradient(160deg, var(--green-2), var(--green-deep)); border: 1px solid rgba(255, 255, 255, .14); box-shadow: 0 10px 22px -14px #000; overflow: hidden; }
+    .nc-crest.logo { background: #fff; }
+    .nc-crest .nc-ini { position: relative; z-index: 1; line-height: 1; }
+    .nc-crest img { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); object-fit: contain; border-radius: 50%; background: #fff; z-index: 2; display: block; }
     .nc-name { font-size: .95rem; font-weight: 900; color: var(--head); line-height: 1.45; }
     .nc-mid { display: flex; flex-direction: column; align-items: center; gap: 6px; }
     .nc-vs { font-size: .7rem; font-weight: 900; letter-spacing: 1.5px; color: var(--muted); padding: 7px 13px; border-radius: 12px; border: 1px dashed var(--line); }
@@ -778,6 +785,52 @@
     .nc-foot .sep { opacity: .4; }
     .nc-link { color: #5BE3A0; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
     html[data-theme="light"] .nc-link { color: #076B40; }
+
+    /* ===== v39: نافذة تفاصيل المباراة القادمة ===== */
+    .nc-card-hit { cursor: pointer; transition: border-color .25s var(--ease), box-shadow .25s var(--ease); }
+    .nc-card-hit:hover { border-color: rgba(18, 160, 92, .45); box-shadow: 0 24px 50px -34px rgba(18, 160, 92, .8); }
+    .nc-card-hit:focus-visible { outline: 2px solid #5BE3A0; outline-offset: 3px; }
+    .nc-more { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: .72rem; font-weight: 900; color: #06231A; background: linear-gradient(135deg, #5BE3A0, #12A05C); border: 0; border-radius: 999px; padding: 7px 15px; cursor: pointer; }
+    html[data-theme="light"] .nc-more { color: #fff; }
+    .nc-more:hover { filter: brightness(1.07); }
+    #next-modal .modal-card:focus { outline: none; }
+    .nm-hero { border: 1px solid var(--line-2); border-radius: 20px; padding: 15px; background: linear-gradient(135deg, rgba(212, 175, 55, .10), rgba(18, 160, 92, .12) 55%, transparent), var(--panel); }
+    .nm-teams { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; margin-top: 14px; }
+    .nm-side { display: flex; flex-direction: column; align-items: center; gap: 7px; text-align: center; min-width: 0; }
+    .nm-side .nc-crest { width: 64px; height: 64px; font-size: 1.3rem; }
+    .nm-name { font-size: 1rem; font-weight: 900; color: var(--head); line-height: 1.45; }
+    .nm-tag { font-size: .6rem; font-weight: 800; color: var(--muted); }
+    .nm-mid { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .nm-vs { font-size: .72rem; font-weight: 900; letter-spacing: 1.5px; color: var(--muted); padding: 8px 14px; border-radius: 12px; border: 1px dashed var(--line); }
+    .nm-time { font-size: .72rem; font-weight: 900; color: #5BE3A0; white-space: nowrap; }
+    html[data-theme="light"] .nm-time { color: #076B40; }
+    .nm-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+    .nm-fact { border: 1px solid var(--line); border-radius: 14px; padding: 9px 11px; background: var(--panel); min-width: 0; }
+    .nm-fact .k { font-size: .58rem; font-weight: 800; color: var(--muted); display: block; margin-bottom: 3px; }
+    .nm-fact .v { font-size: .8rem; font-weight: 900; color: var(--head); line-height: 1.65; display: block; }
+    .nm-sec { font-size: .82rem; font-weight: 900; color: var(--head); margin: 18px 0 6px; display: flex; align-items: center; gap: 9px; }
+    .nm-sec::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+    .nm-tbl { width: 100%; border-collapse: collapse; font-size: .74rem; }
+    .nm-tbl th { text-align: right; font-size: .6rem; font-weight: 800; color: var(--muted); padding: 6px 4px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    .nm-tbl td { padding: 8px 4px; border-bottom: 1px solid var(--line); font-weight: 800; }
+    .nm-tbl tbody tr:last-child td { border-bottom: 0; }
+    .nm-tbl tr.us td { color: #5BE3A0; }
+    html[data-theme="light"] .nm-tbl tr.us td { color: #076B40; }
+    .nm-tbl td.na { font-weight: 700; color: var(--muted); font-size: .66rem; }
+    .nm-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: .76rem; }
+    .nm-row:last-child { border-bottom: 0; }
+    .nm-row .opp { font-weight: 900; color: var(--head); line-height: 1.5; }
+    .nm-row .dt { font-size: .6rem; color: var(--muted); font-weight: 700; margin-top: 2px; }
+    .nm-res { font-size: .6rem; font-weight: 900; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+    .nm-res.w { color: #5BE3A0; background: rgba(18, 160, 92, .16); border: 1px solid rgba(18, 160, 92, .35); }
+    .nm-res.d { color: #FFD166; background: rgba(212, 175, 55, .14); border: 1px solid rgba(212, 175, 55, .35); }
+    .nm-res.l { color: #FF8FA0; background: rgba(200, 16, 46, .14); border: 1px solid rgba(200, 16, 46, .3); }
+    html[data-theme="light"] .nm-res.w { color: #076B40; }
+    .nm-score { display: inline-flex; align-items: baseline; gap: 6px; direction: ltr; font-weight: 900; font-size: .84rem; letter-spacing: .5px; white-space: nowrap; color: var(--head); }
+    .nm-score .dash { opacity: .5; font-weight: 700; }
+    .nm-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+    .nm-actions .btn { flex: 1 1 150px; }
+    .nm-note { font-size: .6rem; color: var(--muted); margin-top: 9px; line-height: 1.9; }
     @media (max-width: 560px) {
       .nc-crest { width: 42px; height: 42px; font-size: .92rem; }
       .nc-name { font-size: .82rem; }
@@ -1145,6 +1198,17 @@
         <button id="close-news-modal" class="btn btn-ghost btn-sm" type="button">إغلاق</button>
       </div>
       <div id="news-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- v39: نافذة تفاصيل المباراة القادمة (جوه الموقع) -->
+  <div id="next-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="next-modal-title">
+    <div class="modal-card wide" tabindex="-1">
+      <div class="modal-head">
+        <h3 id="next-modal-title" style="font-size:1rem;color:#5BE3A0">تفاصيل المباراة</h3>
+        <button id="close-next-modal" class="btn btn-ghost btn-sm" type="button">إغلاق</button>
+      </div>
+      <div id="next-modal-content"></div>
     </div>
   </div>
 
@@ -1886,7 +1950,7 @@
     const dbSaveMatch = (m) => dbSet('matchday', m.id, { ...m });
 
     /* كود الرابط (Apps Script) — بيتعرض في لوحة الأدمن عشان المستخدم ينسخه */
-    const RELAY_CODE = "/**\n * ============================================================\n *  راوتر نادي المنيا  —  Google Apps Script   (v38)\n *  بيجيب من \"فى جول\": ترتيب المجموعة، آخر النتايج، و مواعيد\n *  المباريات الجاية — و يرجّعهم JSON واحد للموقع.\n * ============================================================\n *  ★ السكربت متسطب عندك قبل كده (نسخة v37)؟ التحديث دقيقتين:\n *    ١) افتح script.google.com و افتح مشروع \"Minya League\".\n *    ٢) اضغط جوه الكود، Ctrl+A (حدد الكل)، و امسحه، و الصق الكود ده كله، Save.\n *    ٣) Deploy > Manage deployments > علامة القلم (✏️) على الديبلوي الموجود\n *       > Version: New version > Deploy.\n *    ٤) خلاص. اللينك (/exec) بيفضل هو هو — مش محتاج تغيّر أي حاجة في الموقع.\n *\n *  ★ لأول مرة:\n *    ١) script.google.com > مشروع جديد باسم \"Minya League\".\n *    ٢) امسح الكود اللي موجود، الصق الكود ده كله، و اضغط Save.\n *    ٣) Deploy > New deployment > Web app\n *       - Execute as: Me\n *       - Who has access: Anyone\n *       و اضغط Deploy و وافق على الصلاحيات.\n *    ٤) انسخ لينك الـ Web app (بينتهي بـ /exec) و الصقه في لوحة الأدمن\n *       > النتائج و ترتيب الدوري > ربط المصدر.\n *\n *  الكاش ٢٠ دقيقة: مهما زار ناس كتير، فى جول بيتطلبش أكتر من ٣ مرات في الساعة.\n *  لو صفحة من الصفحات وقعت، الباقي بيرجع عادي و التحذير بيظهر في warnings\n *  (مش خطأ للزائر — الموقع بيعرض آخر نسخة محفوظة عنده).\n * ============================================================\n */\n\nvar CFG = {\n  STANDINGS: 'https://www.filgoal.com/championships/1697/standings/%D8%AF%D9%88%D8%B1%D9%8A-%D8%A7%D9%84%D9%82%D8%B3%D9%85-%D8%A7%D9%84%D8%AB%D8%A7%D9%86%D9%8A-%D8%A8-%D8%A7%D9%84%D9%85%D8%AC%D9%85%D9%88%D8%B9%D8%A9-%D8%A7%D9%84%D8%A3%D9%88%D9%84%D9%89-%D8%A8',\n  RESULTS: 'https://www.filgoal.com/teams/1058/matches-results/%D8%A7%D9%84%D9%85%D9%86%D9%8A%D8%A7',\n  FIXTURES: 'https://www.filgoal.com/teams/1058/matches-fixtures/%D8%A7%D9%84%D9%85%D9%86%D9%8A%D8%A7',\n  TEAM: 'المنيا',\n  COMPETITION: 'دوري القسم الثاني (ب) - المجموعة الأولى (ب)',\n  CACHE_SECONDS: 1200,\n  FIXTURE_LIMIT: 10\n};\n\nfunction doGet(e) {\n  var params = (e && e.parameter) || {};\n  var cache = CacheService.getScriptCache();\n  if (params.fresh !== '1') {\n    var hit = cache.get('league');\n    if (hit) return out_(hit);\n  }\n  var payload;\n  try {\n    payload = buildPayload_();\n  } catch (err) {\n    payload = { ok: false, error: String((err && err.message) || err) };\n  }\n  var body = JSON.stringify(payload);\n  if (payload.ok) cache.put('league', body, CFG.CACHE_SECONDS);\n  return out_(body);\n}\n\nfunction out_(body) {\n  return ContentService.createTextOutput(body).setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction fetchHtml_(url) {\n  var res = UrlFetchApp.fetch(url, {\n    muteHttpExceptions: true,\n    followRedirects: true,\n    headers: {\n      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36',\n      'Accept-Language': 'ar,en;q=0.8'\n    }\n  });\n  var code = res.getResponseCode();\n  if (code !== 200) throw new Error('http ' + code + ' — ' + url);\n  return res.getContentText('UTF-8');\n}\n\n/* كل صفحة بتتجاب لوحدها: لو واحدة وقعت، الباقي بيكمّل */\nfunction tryFetch_(url) {\n  try {\n    return { html: fetchHtml_(url), error: '' };\n  } catch (err) {\n    return { html: '', error: String((err && err.message) || err).slice(0, 90) };\n  }\n}\n\nfunction buildPayload_() {\n  var s = tryFetch_(CFG.STANDINGS);\n  var r = tryFetch_(CFG.RESULTS);\n  var f = tryFetch_(CFG.FIXTURES);\n  var warnings = [];\n  if (s.error) warnings.push('ترتيب: ' + s.error);\n  if (r.error) warnings.push('نتايج: ' + r.error);\n  if (f.error) warnings.push('مواعيد: ' + f.error);\n  return buildPayload(s.html, r.html, f.html, CFG.TEAM, CFG.COMPETITION, warnings);\n}\n\n/* ===== تحويل صفحات فى جول إلى JSON نضيف ===== */\nfunction stripTags(s) {\n  return String(s || '')\n    .replace(/<[^>]*>/g, ' ')\n    .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '\"')\n    .replace(/&#39;/g, \"'\").replace(/&lt;/g, '<').replace(/&gt;/g, '>')\n    .replace(/\\s+/g, ' ').trim();\n}\n\nfunction parseStandings(html) {\n  var out = [], blocks = String(html || '').split('<div class=\"fg_rw');\n  for (var i = 1; i < blocks.length; i++) {\n    var b = blocks[i], dtls = b.indexOf('fg_cl dtls');\n    if (dtls > -1) b = b.slice(0, dtls);\n    var cells = [], re = /<div class=\"fg_cl (t1|t2|t3)[^\"]*\">([\\s\\S]*?)<\\/div>/g, m;\n    while ((m = re.exec(b))) cells.push(stripTags(m[2]));\n    if (cells.length < 11 || !/^\\d+$/.test(cells[0])) continue;\n    out.push({\n      pos: +cells[0], team: cells[1], played: +cells[2], home: +cells[3], away: +cells[4],\n      won: +cells[5], lost: +cells[6], drawn: +cells[7], gf: +cells[8], ga: +cells[9], pts: +cells[10]\n    });\n  }\n  return out;\n}\n\n/* بيقرا كارت المباراة من صفحة النتايج و من صفحة المواعيد (نفس الشكل) */\nfunction parseMatches(html) {\n  var out = [], blocks = String(html || '').split('<div class=\"cin_cntnr\">');\n  for (var i = 1; i < blocks.length; i++) {\n    var b = blocks[i];\n    var compM = /<p>\\s*<a[^>]*>([\\s\\S]*?)<\\/a>/.exec(b);\n    var linkM = /<a\\s+href=\"(\\/matches\\/[^\"]+)\"/.exec(b);\n    var sideRe = /<div class=\"(f|s)\">[\\s\\S]*?<strong>([\\s\\S]*?)<\\/strong>[\\s\\S]*?<b>[\\s\\S]*?<\\/text>([^<]*)<\\/b>/g, sm;\n    var sides = [];\n    while ((sm = sideRe.exec(b))) sides.push({ side: sm[1], team: stripTags(sm[2]), score: sm[3] });\n    if (sides.length < 2) continue;\n    var stM = /<span class=\"status[^\"]*\">([\\s\\S]*?)<\\/span>/.exec(b);\n    var aux = [], auxRe = /<div class=\"match-aux\">([\\s\\S]*?)<\\/div>/.exec(b);\n    if (auxRe) {\n      var sRe = /<span>([\\s\\S]*?)<\\/span>/g, s2;\n      while ((s2 = sRe.exec(auxRe[1]))) aux.push(stripTags(s2[1]));\n    }\n    var dt = aux.length > 1 ? aux[aux.length - 1] : '';\n    var dm = /(\\d{2}-\\d{2}-\\d{4})/.exec(dt);\n    var tm = /(\\d{2}:\\d{2})/.exec(dt);\n    var homeScore = /^\\s*\\d+\\s*$/.test(sides[0].score) ? +sides[0].score.trim() : null;\n    var awayScore = /^\\s*\\d+\\s*$/.test(sides[1].score) ? +sides[1].score.trim() : null;\n    out.push({\n      competition: compM ? stripTags(compM[1]) : '',\n      home: sides[0].team, away: sides[1].team,\n      homeScore: homeScore, awayScore: awayScore,\n      status: stM ? stripTags(stM[1]) : '',\n      date: dm ? dm[1] : '', time: tm ? tm[1] : '',\n      venue: aux.length > 1 ? aux[0] : '',\n      link: linkM ? 'https://www.filgoal.com' + linkM[1] : ''\n    });\n  }\n  return out;\n}\n\nfunction todayKey_() {\n  var d = new Date();\n  var p = function (n) { return (n < 10 ? '0' : '') + n; };\n  return p(d.getDate()) + '-' + p(d.getMonth() + 1) + '-' + d.getFullYear();\n}\n\nfunction dateKey_(m) {\n  var k = String(m.date || '').split('-');\n  if (k.length !== 3) return '99999999';\n  return k[2] + k[1] + k[0];\n}\n\nfunction byDate_(a, b) {\n  var ka = dateKey_(a) + (a.time || ''), kb = dateKey_(b) + (b.time || '');\n  return ka < kb ? -1 : (ka > kb ? 1 : 0);\n}\n\n/* المباراة بحيث تبان من ناحية نادي المنيا: الخصم مين، و جوه ولا بره */\nfunction packMatch_(m, teamName) {\n  if (!m) return null;\n  var home = String(m.home || ''), away = String(m.away || '');\n  var isHome = home === teamName;\n  var opponent = isHome ? away : (away === teamName ? home : (home || away));\n  var finished = m.status === 'انتهى' || m.status === 'انتهت' || m.status === 'انتهي';\n  return {\n    date: m.date || '', time: m.time || '', venue: m.venue || '',\n    competition: m.competition || '', status: m.status || '',\n    home: home, away: away, opponent: opponent, isHome: isHome,\n    fixture: home + ' × ' + away,\n    finished: finished, homeScore: m.homeScore, awayScore: m.awayScore,\n    link: m.link || ''\n  };\n}\n\nfunction buildPayload(htmlStandings, htmlResults, htmlFixtures, team, competition, warnings) {\n  var teamName = team || 'المنيا';\n  var warn = (warnings || []).slice();\n  var st = parseStandings(htmlStandings);\n  var res = parseMatches(htmlResults);\n  var fix = parseMatches(htmlFixtures);\n  if (!st.length && !res.length && !fix.length) {\n    return { ok: false, error: 'source-empty', warnings: warn };\n  }\n  var isUs = function (n) { return String(n || '').indexOf(teamName) > -1; };\n\n  var standings = st.map(function (r) {\n    return { pos: r.pos, team: r.team, played: r.played, won: r.won, drawn: r.drawn, lost: r.lost,\n             gf: r.gf, ga: r.ga, pts: r.pts, highlight: isUs(r.team) };\n  });\n\n  var finished = res.filter(function (m) { return m.status === 'انتهت' && m.homeScore !== null; });\n  var matches = finished.slice(0, 5).map(function (m) {\n    return {\n      date: m.date,\n      fixture: m.home + ' × ' + m.away,\n      score: m.homeScore + ' – ' + m.awayScore,\n      status: 'انتهت' + (m.venue ? ' • ' + m.venue : '')\n    };\n  });\n\n  /* ===== v38: كل المباريات الجاية من صفحة المواعيد ===== */\n  var fixtures = fix\n    .filter(function (m) { return m.date; })\n    .sort(byDate_)\n    .slice(0, CFG.FIXTURE_LIMIT)\n    .map(function (m) { return packMatch_(m, teamName); });\n\n  var upcoming = fixtures.filter(function (m) { return !m.finished; });\n  var soon = upcoming[0] || fixtures[0] || null;\n  if (!soon) {\n    /* احتياطي: لو صفحة المواعيد فاضية، نشوف لو فى مباراة لسه ما بدأتش في صفحة النتايج */\n    var later = res.filter(function (m) { return m.status !== 'انتهت' && m.date; }).sort(byDate_)[0];\n    if (later) soon = packMatch_(later, teamName);\n  }\n\n  var todayStr = todayKey_();\n  var todayMatch = fixtures.filter(function (m) { return m.date === todayStr; })[0] ||\n                   res.filter(function (m) { return m.date === todayStr; })[0] || null;\n\n  var competitionName = competition || (fix.length && fix[0].competition) || (res.length && res[0].competition) || '';\n\n  return {\n    ok: true,\n    source: 'فى جول',\n    version: 38,\n    updatedAt: new Date().toISOString(),\n    competition: competitionName,\n    standings: standings,\n    matches: matches,\n    fixtures: fixtures,\n    next: soon,\n    today: todayMatch ? packMatch_(todayMatch, teamName) : null,\n    warnings: warn\n  };\n}\n";
+    const RELAY_CODE = "/**\n * ============================================================\n *  راوتر نادي المنيا  —  Google Apps Script   (v39)\n *  بيجيب من \"فى جول\": ترتيب المجموعة، آخر النتايج، مواعيد\n *  المباريات الجاية، و تفاصيل المباراة القادمة (نتايج الخصم\n *  الأخيرة + المواجهات المباشرة) — و يرجّعهم JSON واحد للموقع.\n * ============================================================\n *  ★ السكربت متسطب عندك قبل كده (نسخة v37 / v38)؟ التحديث دقيقتين:\n *    ١) افتح script.google.com و افتح مشروع \"Minya League\".\n *    ٢) اضغط جوه الكود، Ctrl+A (حدد الكل)، و امسحه، و الصق الكود ده كله، Save.\n *    ٣) Deploy > Manage deployments > علامة القلم (✏️) على الديبلوي الموجود\n *       > Version: New version > Deploy.\n *    ٤) خلاص. اللينك (/exec) بيفضل هو هو — مش محتاج تغيّر أي حاجة في الموقع.\n *\n *  ★ لأول مرة:\n *    ١) script.google.com > مشروع جديد باسم \"Minya League\".\n *    ٢) امسح الكود اللي موجود، الصق الكود ده كله، و اضغط Save.\n *    ٣) Deploy > New deployment > Web app\n *       - Execute as: Me\n *       - Who has access: Anyone\n *       و اضغط Deploy و وافق على الصلاحيات.\n *    ٤) انسخ لينك الـ Web app (بينتهي بـ /exec) و الصقه في لوحة الأدمن\n *       > النتائج و ترتيب الدوري > ربط المصدر.\n *\n *  الكاش ٢٠ دقيقة: مهما زار ناس كتير، فى جول بيتطلبش أكتر من ٣-٤ مرات في الساعة.\n *  لو صفحة من الصفحات وقعت، الباقي بيرجع عادي و التحذير بيظهر في warnings\n *  (مش خطأ للزائر — الموقع بيعرض آخر نسخة محفوظة عنده).\n *\n *  ★ جديد في v39 (كل حاجة من v38 زي ما هي):\n *    - كل مباراة بقت بترجع كمان أرقام الفريقين و لوجو كل فريق.\n *    - nextDetails: آخر نتايج الخصم، آخر نتايج المنيا، و المواجهات المباشرة.\n * ============================================================\n */\n\nvar CFG = {\n  STANDINGS: 'https://www.filgoal.com/championships/1697/standings/%D8%AF%D9%88%D8%B1%D9%8A-%D8%A7%D9%84%D9%82%D8%B3%D9%85-%D8%A7%D9%84%D8%AB%D8%A7%D9%86%D9%8A-%D8%A8-%D8%A7%D9%84%D9%85%D8%AC%D9%85%D9%88%D8%B9%D8%A9-%D8%A7%D9%84%D8%A3%D9%88%D9%84%D9%89-%D8%A8',\n  RESULTS: 'https://www.filgoal.com/teams/1058/matches-results/%D8%A7%D9%84%D9%85%D9%86%D9%8A%D8%A7',\n  FIXTURES: 'https://www.filgoal.com/teams/1058/matches-fixtures/%D8%A7%D9%84%D9%85%D9%86%D9%8A%D8%A7',\n  TEAM: 'المنيا',\n  COMPETITION: 'دوري القسم الثاني (ب) - المجموعة الأولى (ب)',\n  CACHE_KEY: 'league39',\n  CACHE_SECONDS: 1200,\n  FIXTURE_LIMIT: 10,\n  FORM_LIMIT: 5,\n  H2H_LIMIT: 5\n};\n\nfunction doGet(e) {\n  var params = (e && e.parameter) || {};\n  var cache = CacheService.getScriptCache();\n  if (params.fresh !== '1') {\n    var hit = cache.get(CFG.CACHE_KEY);\n    if (hit) return out_(hit);\n  }\n  var payload;\n  try {\n    payload = buildPayload_();\n  } catch (err) {\n    payload = { ok: false, error: String((err && err.message) || err) };\n  }\n  var body = JSON.stringify(payload);\n  if (payload.ok) cache.put(CFG.CACHE_KEY, body, CFG.CACHE_SECONDS);\n  return out_(body);\n}\n\nfunction out_(body) {\n  return ContentService.createTextOutput(body).setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction fetchHtml_(url) {\n  var res = UrlFetchApp.fetch(url, {\n    muteHttpExceptions: true,\n    followRedirects: true,\n    headers: {\n      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36',\n      'Accept-Language': 'ar,en;q=0.8'\n    }\n  });\n  var code = res.getResponseCode();\n  if (code !== 200) throw new Error('http ' + code + ' — ' + url);\n  return res.getContentText('UTF-8');\n}\n\n/* كل صفحة بتتجاب لوحدها: لو واحدة وقعت، الباقي بيكمّل */\nfunction tryFetch_(url) {\n  try {\n    return { html: fetchHtml_(url), error: '' };\n  } catch (err) {\n    return { html: '', error: String((err && err.message) || err).slice(0, 90) };\n  }\n}\n\nfunction buildPayload_() {\n  var s = tryFetch_(CFG.STANDINGS);\n  var r = tryFetch_(CFG.RESULTS);\n  var f = tryFetch_(CFG.FIXTURES);\n  var warnings = [];\n  if (s.error) warnings.push('ترتيب: ' + s.error);\n  if (r.error) warnings.push('نتايج: ' + r.error);\n  if (f.error) warnings.push('مواعيد: ' + f.error);\n  return buildPayload(s.html, r.html, f.html, CFG.TEAM, CFG.COMPETITION, warnings);\n}\n\n/* ===== تحويل صفحات فى جول إلى JSON نضيف ===== */\nfunction stripTags(s) {\n  return String(s || '')\n    .replace(/<[^>]*>/g, ' ')\n    .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '\"')\n    .replace(/&#39;/g, \"'\").replace(/&lt;/g, '<').replace(/&gt;/g, '>')\n    .replace(/\\s+/g, ' ').trim();\n}\n\nfunction parseStandings(html) {\n  var out = [], blocks = String(html || '').split('<div class=\"fg_rw');\n  for (var i = 1; i < blocks.length; i++) {\n    var b = blocks[i], dtls = b.indexOf('fg_cl dtls');\n    if (dtls > -1) b = b.slice(0, dtls);\n    var cells = [], re = /<div class=\"fg_cl (t1|t2|t3)[^\"]*\">([\\s\\S]*?)<\\/div>/g, m;\n    while ((m = re.exec(b))) cells.push(stripTags(m[2]));\n    if (cells.length < 11 || !/^\\d+$/.test(cells[0])) continue;\n    var idM = /data-tmid=\"(\\d+)\"/.exec(b);\n    out.push({\n      pos: +cells[0], team: cells[1], played: +cells[2], home: +cells[3], away: +cells[4],\n      won: +cells[5], lost: +cells[6], drawn: +cells[7], gf: +cells[8], ga: +cells[9], pts: +cells[10],\n      teamId: idM ? +idM[1] : null\n    });\n  }\n  return out;\n}\n\n/* بيقرا كارت المباراة من صفحة النتايج و من صفحة المواعيد (نفس الشكل) */\nfunction parseMatches(html) {\n  var out = [], blocks = String(html || '').split('<div class=\"cin_cntnr\">');\n  for (var i = 1; i < blocks.length; i++) {\n    var b = blocks[i];\n    var compM = /<p>\\s*<a[^>]*>([\\s\\S]*?)<\\/a>/.exec(b);\n    var linkM = /<a\\s+href=\"(\\/matches\\/(\\d+)[^\"]*)\"/.exec(b);\n    /* v39: كل ناحية بقت بترجع رقم الفريق و اللوجو كمان (مش بس الاسم و النتيجة) */\n    var sideRe = /<div class=\"(f|s)\">\\s*<a\\s+href=\"\\/teams\\/(\\d+)\\/([^\"]*)\">([\\s\\S]*?)<\\/a>\\s*<b>[\\s\\S]*?<\\/text>([^<]*)<\\/b>/g;\n    var sides = [], sm;\n    while ((sm = sideRe.exec(b))) {\n      var inner = sm[4];\n      var logoM = /<img[^>]*?src=\"([^\"]+)\"/.exec(inner);\n      var nameM = /<strong>([\\s\\S]*?)<\\/strong>/.exec(inner);\n      sides.push({\n        side: sm[1], id: +sm[2], slug: sm[3], logo: logoM ? logoM[1] : '',\n        team: nameM ? stripTags(nameM[1]) : '', score: sm[5]\n      });\n    }\n    if (sides.length < 2) {\n      /* احتياطي: نفس قراءة v38 لو الشكل اتغيّر و الأرقام مش موجودة */\n      sides = [];\n      var oldRe = /<div class=\"(f|s)\">[\\s\\S]*?<strong>([\\s\\S]*?)<\\/strong>[\\s\\S]*?<b>[\\s\\S]*?<\\/text>([^<]*)<\\/b>/g, om;\n      while ((om = oldRe.exec(b))) sides.push({ side: om[1], id: null, slug: '', logo: '', team: stripTags(om[2]), score: om[3] });\n    }\n    if (sides.length < 2) continue;\n    var stM = /<span class=\"status[^\"]*\">([\\s\\S]*?)<\\/span>/.exec(b);\n    var aux = [], auxRe = /<div class=\"match-aux\">([\\s\\S]*?)<\\/div>/.exec(b);\n    if (auxRe) {\n      var sRe = /<span>([\\s\\S]*?)<\\/span>/g, s2;\n      while ((s2 = sRe.exec(auxRe[1]))) aux.push(stripTags(s2[1]));\n    }\n    var dt = aux.length > 1 ? aux[aux.length - 1] : '';\n    var dm = /(\\d{2}-\\d{2}-\\d{4})/.exec(dt);\n    var tm = /(\\d{2}:\\d{2})/.exec(dt);\n    var homeScore = /^\\s*\\d+\\s*$/.test(sides[0].score) ? +sides[0].score.trim() : null;\n    var awayScore = /^\\s*\\d+\\s*$/.test(sides[1].score) ? +sides[1].score.trim() : null;\n    out.push({\n      competition: compM ? stripTags(compM[1]) : '',\n      home: sides[0].team, away: sides[1].team,\n      homeId: sides[0].id, awayId: sides[1].id,\n      homeSlug: sides[0].slug, awaySlug: sides[1].slug,\n      homeLogo: sides[0].logo, awayLogo: sides[1].logo,\n      homeScore: homeScore, awayScore: awayScore,\n      status: stM ? stripTags(stM[1]) : '',\n      date: dm ? dm[1] : '', time: tm ? tm[1] : '',\n      venue: aux.length > 1 ? aux[0] : '',\n      matchId: linkM ? +linkM[2] : null,\n      link: linkM ? 'https://www.filgoal.com' + linkM[1] : ''\n    });\n  }\n  return out;\n}\n\nfunction todayKey_() {\n  var d = new Date();\n  var p = function (n) { return (n < 10 ? '0' : '') + n; };\n  return p(d.getDate()) + '-' + p(d.getMonth() + 1) + '-' + d.getFullYear();\n}\n\nfunction dateKey_(m) {\n  var k = String(m.date || '').split('-');\n  if (k.length !== 3) return '99999999';\n  return k[2] + k[1] + k[0];\n}\n\nfunction byDate_(a, b) {\n  var ka = dateKey_(a) + (a.time || ''), kb = dateKey_(b) + (b.time || '');\n  return ka < kb ? -1 : (ka > kb ? 1 : 0);\n}\n\nfunction isFinished_(m) {\n  return /انته/.test(String(m.status || '')) && m.homeScore !== null && m.homeScore !== undefined &&\n    m.awayScore !== null && m.awayScore !== undefined;\n}\n\nfunction absLogo_(u) {\n  var s = String(u || '').trim();\n  if (!s) return '';\n  if (s.indexOf('//') === 0) return 'https:' + s;\n  if (s.indexOf('/') === 0) return 'https://www.filgoal.com' + s;\n  return s;\n}\n\n/* المباراة بحيث تبان من ناحية نادي المنيا: الخصم مين، و جوه ولا بره */\nfunction packMatch_(m, teamName) {\n  if (!m) return null;\n  var home = String(m.home || ''), away = String(m.away || '');\n  var isHome = home === teamName;\n  var opponent = isHome ? away : (away === teamName ? home : (home || away));\n  return {\n    date: m.date || '', time: m.time || '', venue: m.venue || '',\n    competition: m.competition || '', status: m.status || '',\n    home: home, away: away, opponent: opponent, isHome: isHome,\n    homeId: m.homeId || null, awayId: m.awayId || null,\n    homeLogo: absLogo_(m.homeLogo), awayLogo: absLogo_(m.awayLogo),\n    opponentId: isHome ? (m.awayId || null) : (m.homeId || null),\n    opponentLogo: absLogo_(isHome ? m.awayLogo : m.homeLogo),\n    opponentSlug: isHome ? (m.awaySlug || '') : (m.homeSlug || ''),\n    matchId: m.matchId || null,\n    fixture: home + ' × ' + away,\n    finished: isFinished_(m), homeScore: m.homeScore, awayScore: m.awayScore,\n    link: m.link || ''\n  };\n}\n\n/* آخر نتايج فريق معيّن من صفحة نتايجه (الأحدث الأول) */\nfunction formOf_(matches, teamName, limit) {\n  var out = [];\n  for (var i = 0; i < matches.length && out.length < limit; i++) {\n    var m = matches[i];\n    if (!isFinished_(m)) continue;\n    var isHome = m.home === teamName;\n    if (!isHome && m.away !== teamName) continue;\n    var gf = isHome ? m.homeScore : m.awayScore;\n    var ga = isHome ? m.awayScore : m.homeScore;\n    out.push({\n      date: m.date || '',\n      opponent: isHome ? m.away : m.home,\n      isHome: isHome,\n      gf: gf, ga: ga,\n      result: gf > ga ? 'W' : (gf < ga ? 'L' : 'D')\n    });\n  }\n  return out;\n}\n\n/* المواجهات المباشرة بين المنيا و الخصم من صفحة نتايج الخصم */\nfunction h2hOf_(matches, teamName, limit) {\n  var out = [];\n  for (var i = 0; i < matches.length && out.length < limit; i++) {\n    var m = matches[i];\n    if (!isFinished_(m)) continue;\n    if (m.home !== teamName && m.away !== teamName) continue;\n    var isHome = m.home === teamName;\n    var gf = isHome ? m.homeScore : m.awayScore;\n    var ga = isHome ? m.awayScore : m.homeScore;\n    out.push({\n      date: m.date || '', home: m.home, away: m.away,\n      homeScore: m.homeScore, awayScore: m.awayScore,\n      venue: m.venue || '',\n      result: gf > ga ? 'W' : (gf < ga ? 'L' : 'D')\n    });\n  }\n  return out;\n}\n\n/* تفاصيل الخصم: صفحة نتايجه على فى جول — لو فشلت، بنرجّع خطأ و الباقي بيكمّل */\nfunction opponentDetails_(nextMatch, teamName) {\n  if (!nextMatch || !nextMatch.opponentId || !nextMatch.opponentSlug) return null;\n  var url = 'https://www.filgoal.com/teams/' + nextMatch.opponentId +\n    '/matches-results/' + encodeURIComponent(nextMatch.opponentSlug);\n  var r = tryFetch_(url);\n  if (r.error) return { error: r.error };\n  var ms = parseMatches(r.html);\n  if (!ms.length) return { error: 'empty' };\n  return {\n    form: formOf_(ms, nextMatch.opponent, CFG.FORM_LIMIT),\n    h2h: h2hOf_(ms, teamName, CFG.H2H_LIMIT)\n  };\n}\n\nfunction buildPayload(htmlStandings, htmlResults, htmlFixtures, team, competition, warnings) {\n  var teamName = team || 'المنيا';\n  var warn = (warnings || []).slice();\n  var st = parseStandings(htmlStandings);\n  var res = parseMatches(htmlResults);\n  var fix = parseMatches(htmlFixtures);\n  if (!st.length && !res.length && !fix.length) {\n    return { ok: false, error: 'source-empty', warnings: warn };\n  }\n  var isUs = function (n) { return String(n || '').indexOf(teamName) > -1; };\n\n  var standings = st.map(function (r) {\n    return { pos: r.pos, team: r.team, played: r.played, won: r.won, drawn: r.drawn, lost: r.lost,\n             gf: r.gf, ga: r.ga, pts: r.pts, teamId: r.teamId || null, highlight: isUs(r.team) };\n  });\n\n  var finished = res.filter(function (m) { return m.status === 'انتهت' && m.homeScore !== null; });\n  var matches = finished.slice(0, 5).map(function (m) {\n    return {\n      date: m.date,\n      fixture: m.home + ' × ' + m.away,\n      score: m.homeScore + ' – ' + m.awayScore,\n      status: 'انتهت' + (m.venue ? ' • ' + m.venue : '')\n    };\n  });\n\n  /* ===== v38: كل المباريات الجاية من صفحة المواعيد ===== */\n  var fixtures = fix\n    .filter(function (m) { return m.date; })\n    .sort(byDate_)\n    .slice(0, CFG.FIXTURE_LIMIT)\n    .map(function (m) { return packMatch_(m, teamName); });\n\n  var upcoming = fixtures.filter(function (m) { return !m.finished; });\n  var soon = upcoming[0] || fixtures[0] || null;\n  if (!soon) {\n    /* احتياطي: لو صفحة المواعيد فاضية، نشوف لو فى مباراة لسه ما بدأتش في صفحة النتايج */\n    var later = res.filter(function (m) { return m.status !== 'انتهت' && m.date; }).sort(byDate_)[0];\n    if (later) soon = packMatch_(later, teamName);\n  }\n\n  /* ===== v39: تفاصيل المباراة القادمة (من غير ما نكسر حاجة لو الصفحة وقعت) ===== */\n  var nextDetails = null;\n  var ourForm = formOf_(res, teamName, CFG.FORM_LIMIT);\n  if (soon && !soon.finished) {\n    var od = null;\n    try { od = opponentDetails_(soon, teamName); } catch (err) { od = { error: String((err && err.message) || err) }; }\n    if (od && od.error) warn.push('تفاصيل الخصم: ' + od.error);\n    nextDetails = {\n      matchId: soon.matchId || null,\n      opponent: { id: soon.opponentId || null, name: soon.opponent || '', logo: soon.opponentLogo || '' },\n      form: { our: ourForm, opponent: (od && od.form) || [] },\n      h2h: (od && od.h2h) || []\n    };\n  }\n\n  var todayStr = todayKey_();\n  var todayMatch = fixtures.filter(function (m) { return m.date === todayStr; })[0] ||\n                   res.filter(function (m) { return m.date === todayStr; })[0] || null;\n\n  var competitionName = competition || (fix.length && fix[0].competition) || (res.length && res[0].competition) || '';\n\n  return {\n    ok: true,\n    source: 'فى جول',\n    version: 39,\n    updatedAt: new Date().toISOString(),\n    competition: competitionName,\n    standings: standings,\n    matches: matches,\n    fixtures: fixtures,\n    next: soon,\n    nextDetails: nextDetails,\n    today: todayMatch ? packMatch_(todayMatch, teamName) : null,\n    warnings: warn\n  };\n}\n";
 
     /* ================= v37: النتائج و ترتيب الدوري (تحديث تلقائي من فى جول) =================
        الفكرة: الموقع بيقرأ نسخة محفوظة من Firestore فورًا (سريع و شغال دايمًا)،
@@ -2044,6 +2108,7 @@
         played: Number(r.played) || 0,
         won: Number(r.won) || 0,
         pts: Number(r.pts) || 0,
+        teamId: String(r.teamId || '').trim(),
         highlight: !!r.highlight || String(r.team || '').indexOf(LEAGUE_TEAM_MATCH) > -1,
       })).filter((r) => r.team).sort((a, b) => a.pos - b.pos);
     }
@@ -2055,6 +2120,46 @@
         score: String(r.score || ''),
         status: String(r.status || ''),
       })).filter((r) => r.fixture);
+    }
+
+    /* v39: تفاصيل المباراة القادمة (نتايج الخصم + المواجهات المباشرة) */
+    function normFormRows(rows) {
+      if (!Array.isArray(rows)) return [];
+      const num = (v) => ((v === 0 || v) ? Number(v) : null);
+      return rows.map((r) => ({
+        date: String(r.date || '').trim(),
+        opponent: String(r.opponent || '').trim(),
+        isHome: !!r.isHome,
+        gf: num(r.gf), ga: num(r.ga),
+        result: String(r.result || '').toUpperCase(),
+      })).filter((r) => r.opponent && (r.gf !== null || r.ga !== null || r.result));
+    }
+    function normNextDetails(d) {
+      if (!d || typeof d !== 'object') return null;
+      const form = (d.form && typeof d.form === 'object') ? d.form : {};
+      const our = normFormRows(form.our);
+      const opp = normFormRows(form.opponent);
+      const h2h = (Array.isArray(d.h2h) ? d.h2h : []).map((r) => ({
+        date: String(r.date || '').trim(),
+        home: String(r.home || '').trim(),
+        away: String(r.away || '').trim(),
+        homeScore: ((r.homeScore === 0 || r.homeScore) ? Number(r.homeScore) : null),
+        awayScore: ((r.awayScore === 0 || r.awayScore) ? Number(r.awayScore) : null),
+        venue: String(r.venue || '').trim(),
+        result: String(r.result || '').toUpperCase(),
+      })).filter((r) => r.home || r.away);
+      const op = (d.opponent && typeof d.opponent === 'object') ? {
+        id: String(d.opponent.id || '').trim(),
+        name: String(d.opponent.name || '').trim(),
+        logo: String(d.opponent.logo || '').trim(),
+      } : null;
+      if (!our.length && !opp.length && !h2h.length && !op) return null;
+      return {
+        matchId: String(d.matchId || '').trim(),
+        opponent: op,
+        form: { our: our, opponent: opp },
+        h2h: h2h,
+      };
     }
 
     function applyLeagueData(data, mode) {
@@ -2083,6 +2188,7 @@
         fixtures: fx.length ? fx : (Array.isArray(prev.fixtures) ? prev.fixtures : []),
         next: packNext(data.next) || prev.next || null,
         today: packNext(data.today),
+        nextDetails: normNextDetails(data.nextDetails) || prev.nextDetails || null,
         warnings: Array.isArray(data.warnings) ? data.warnings.map(String) : [],
       };
       saveState();
@@ -2451,6 +2557,13 @@
           finished: !!r.finished || status === 'انتهت',
           homeScore: (r.homeScore === 0 || r.homeScore) ? Number(r.homeScore) : null,
           awayScore: (r.awayScore === 0 || r.awayScore) ? Number(r.awayScore) : null,
+          homeId: String(r.homeId || '').trim(),
+          awayId: String(r.awayId || '').trim(),
+          homeLogo: String(r.homeLogo || '').trim(),
+          awayLogo: String(r.awayLogo || '').trim(),
+          opponentId: String(r.opponentId || '').trim(),
+          opponentLogo: String(r.opponentLogo || '').trim(),
+          matchId: String(r.matchId || '').trim(),
           link: String(r.link || '').trim(),
         };
       }).filter((r) => r.date && (r.home || r.away || r.opponent))
@@ -2474,6 +2587,7 @@
           competition: ov.competition || lg.competition || '',
           home: NEXT_TEAM, away: opp, opponent: opp,
           finished: false, homeScore: null, awayScore: null, link: '',
+          homeLogo: '', awayLogo: '', homeId: '', awayId: '', opponentId: '', opponentLogo: '', matchId: '',
         };
       }
       /* نتخطى أي مباراة تاريخها عدّى (المصدر ممكن يتأخر في التحديث) */
@@ -2490,18 +2604,25 @@
           competition: String(n.competition || lg.competition || ''),
           home: home, away: away, opponent: String(n.opponent || away),
           finished: false, homeScore: null, awayScore: null, link: String(n.link || ''),
+          homeLogo: String(n.homeLogo || ''), awayLogo: String(n.awayLogo || ''),
+          homeId: String(n.homeId || ''), awayId: String(n.awayId || ''),
+          opponentId: String(n.opponentId || ''), opponentLogo: String(n.opponentLogo || ''),
+          matchId: String(n.matchId || ''),
         };
       }
       return null;
     }
 
-    function nextCrest(team) {
+    function nextCrest(team, logo) {
       const isUs = String(team || '').indexOf(NEXT_TEAM) > -1;
       const img = $('club-logo-img');
       const custom = (state.clubLogo && state.clubLogo !== 'نادي_المنيا_2.jpg') ? state.clubLogo : '';
-      const logo = custom || ((img && img.dataset.official) ? img.dataset.official : '');
-      if (isUs && logo) return '<span class="nc-crest logo"><img src="' + esc(logo) + '" alt="' + esc(team) + '" /></span>';
-      return '<span class="nc-crest">' + esc(mdInitial(team)) + '</span>';
+      const official = custom || ((img && img.dataset.official) ? img.dataset.official : '');
+      const src = isUs ? official : String(logo || '');
+      const ini = '<span class="nc-ini">' + esc(mdInitial(team)) + '</span>';
+      if (!src) return '<span class="nc-crest">' + ini + '</span>';
+      return '<span class="nc-crest' + (isUs ? ' logo' : '') + '">' + ini +
+        '<img src="' + esc(src) + '" alt="' + esc(team) + '" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" /></span>';
     }
 
     function renderNextMatch() {
@@ -2509,7 +2630,11 @@
       if (!box) return;
       let m = null;
       try { m = pickNext(); } catch (e) { m = null; }
-      if (!m) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+      if (!m) {
+        box.classList.add('hidden'); box.innerHTML = '';
+        box.removeAttribute('tabindex'); box.removeAttribute('role'); box.removeAttribute('aria-label');
+        return;
+      }
       const days = daysUntil(m.date);
       const soon = days !== null && days >= 0 && days <= 3;
       const when = countdownLabel(days);
@@ -2519,6 +2644,10 @@
       const time = fmtMatchTime(m.time);
       const compShort = String(m.competition || '').split(/\s+[-—]\s+/)[0];
       box.classList.remove('hidden');
+      box.classList.add('nc-card-hit');
+      box.setAttribute('tabindex', '0');
+      box.setAttribute('role', 'button');
+      box.setAttribute('aria-label', 'تفاصيل المباراة القادمة — اضغط للتفاصيل');
       box.innerHTML = `
         <div class="nc-head">
           <div class="row gap-2" style="flex-wrap:wrap;align-items:center">
@@ -2530,7 +2659,7 @@
         </div>
         <div class="nc-body">
           <div class="nc-side">
-            ${nextCrest(home)}
+            ${nextCrest(home, m.homeLogo)}
             <span class="nc-name">${esc(home)}</span>
           </div>
           <div class="nc-mid">
@@ -2538,15 +2667,367 @@
             <span class="nc-time">${esc(time || 'الوقت لسه مش محدد')}</span>
           </div>
           <div class="nc-side">
-            ${nextCrest(away)}
+            ${nextCrest(away, m.awayLogo)}
             <span class="nc-name">${esc(away)}</span>
           </div>
         </div>
         <div class="nc-foot">
           <span>${esc(arabicDate(m.date))}</span>
           ${m.venue ? `<span class="sep">•</span><span>${esc(m.venue)}</span>` : ''}
-          ${m.link ? `<span class="sep">•</span><a class="nc-link" href="${esc(m.link)}" target="_blank" rel="noopener">تفاصيل المباراة على فى جول</a>` : ''}
+          <button type="button" class="nc-more" data-nm-open>تفاصيل المباراة
+            <svg viewBox="0 0 20 20" width="12" height="12" aria-hidden="true" style="transform:scaleX(-1)"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
         </div>`;
+    }
+
+    /* ================= v39: تفاصيل المباراة القادمة جوه الموقع =================
+       كل حاجة بتتاخد من بياناتنا: الترتيب المحفوظ + نتايج المنيا + تفاصيل الخصم
+       اللي بترجع من نفس رابط Apps Script. مفيش أي لينك بيطلّع الزائر على فى جول،
+       و أي حاجة المصدر مش موفّرها بتتشال من النافذة (مفيش خانة فاضية). */
+    function arNorm(s) {
+      return String(s || '')
+        .replace(/[\u064B-\u0652\u0640\u0670]/g, '')
+        .replace(/[أإآٱ]/g, 'ا')
+        .replace(/ى/g, 'ي')
+        .replace(/ة/g, 'ه')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+    function arKey(s) {
+      return arNorm(s).replace(/لل/g, '').replace(/ال/g, '').replace(/\s+/g, '');
+    }
+    /* ترتيب فريق من الجدول المحفوظ: بالرقم الأول، و إلا بالاسم (متسامح مع الاختلافات) */
+    function teamStanding(name, id) {
+      const rows = Array.isArray(state.standings) ? state.standings : [];
+      if (!rows.length) return null;
+      if (id) {
+        const byId = rows.filter((r) => String(r.teamId || '') === String(id))[0];
+        if (byId) return byId;
+      }
+      const k = arKey(name);
+      if (k.length < 3) return null;
+      let hit = rows.filter((r) => arKey(r.team) === k)[0];
+      if (hit) return hit;
+      hit = rows.filter((r) => {
+        const t = arKey(r.team);
+        if (t.length < 3) return false;
+        return t.indexOf(k) > -1 || k.indexOf(t) > -1;
+      })[0];
+      return hit || null;
+    }
+    function nextDetailsOf() {
+      const lg = leagueMeta();
+      return (lg.nextDetails && typeof lg.nextDetails === 'object') ? lg.nextDetails : null;
+    }
+    /* بنستخدم تفاصيل الخصم بس لو هي فعلاً لنفس المباراة */
+    function detailsForMatch(m) {
+      const d = nextDetailsOf();
+      if (!d) return null;
+      if (d.matchId && m && m.matchId && String(d.matchId) !== String(m.matchId)) return null;
+      if (d.opponent && d.opponent.name && m && m.opponent && arKey(d.opponent.name) !== arKey(m.opponent)) return null;
+      return d;
+    }
+    const NM_RES_LABEL = { W: 'فوز', D: 'تعادل', L: 'خسارة' };
+    const NM_RES_CLASS = { W: 'w', D: 'd', L: 'l' };
+
+    function nmResultBadge(res) {
+      const r = String(res || '').toUpperCase();
+      if (!NM_RES_LABEL[r]) return '';
+      return '<span class="nm-res ' + NM_RES_CLASS[r] + '">' + NM_RES_LABEL[r] + '</span>';
+    }
+    /* آخر نتايج المنيا: من المصدر لو موجود، و إلا من النتايج المحفوظة عندنا.
+       النتيجة بتتعرض بنفس ترتيب الموقع (صاحب الأرض الأول) عشان مفيش لبس. */
+    function formRowFrom(homeName, awayName, hs, ga, date, result) {
+      return {
+        fixture: String(homeName || '') + ' × ' + String(awayName || ''),
+        date: date,
+        result: result,
+        hs: (hs === null || hs === undefined) ? '' : arNum(hs),
+        as: (ga === null || ga === undefined) ? '' : arNum(ga),
+      };
+    }
+    function ourFormRows(d) {
+      const rows = [];
+      const src = (d && d.form && Array.isArray(d.form.our)) ? d.form.our : [];
+      if (src.length) {
+        src.forEach((r) => {
+          const opp = r.opponent || 'خصم';
+          rows.push(r.isHome
+            ? formRowFrom(NEXT_TEAM, opp, r.gf, r.ga, r.date, r.result)
+            : formRowFrom(opp, NEXT_TEAM, r.ga, r.gf, r.date, r.result));
+        });
+        return rows;
+      }
+      (Array.isArray(state.matches) ? state.matches : []).slice(0, 5).forEach((r) => {
+        const parts = String(r.fixture || '').split('×');
+        const usHome = String(parts[0] || '').indexOf(NEXT_TEAM) > -1;
+        const nums = String(r.score || '').split(/[\u2013\u2014-]/).map((x) => parseInt(String(x).trim(), 10));
+        let result = '';
+        let hs = '', as = '';
+        if (nums.length === 2 && !isNaN(nums[0]) && !isNaN(nums[1])) {
+          const gf = usHome ? nums[0] : nums[1];
+          const ga = usHome ? nums[1] : nums[0];
+          result = gf > ga ? 'W' : (gf < ga ? 'L' : 'D');
+          hs = arNum(nums[0]); as = arNum(nums[1]);
+        } else {
+          const sp = String(r.score || '').split(/[\u2013\u2014-]/);
+          hs = String(sp[0] || '').trim(); as = String(sp[1] || '').trim();
+        }
+        rows.push({ fixture: String(r.fixture || ''), date: r.date, result: result, hs: hs, as: as });
+      });
+      return rows;
+    }
+    function oppFormRows(d, oppName) {
+      const src = (d && d.form && Array.isArray(d.form.opponent)) ? d.form.opponent : [];
+      return src.map((r) => {
+        const other = r.opponent || 'خصم';
+        return r.isHome
+          ? formRowFrom(oppName, other, r.gf, r.ga, r.date, r.result)
+          : formRowFrom(other, oppName, r.ga, r.gf, r.date, r.result);
+      });
+    }
+    /* النتيجة بتتعرض في ترتيب ثابت (صاحب الأرض الأول) عن طريق flex، عشان اتجاه RTL
+       ميعكسهاش. الأرقام نفسها من بيانات المصدر زي ما هي. */
+    function nmScore(hs, as) {
+      return '<span class="nm-score"><span>' + esc(hs === undefined || hs === null ? '' : hs) + '</span>' +
+        '<span class="dash">–</span>' +
+        '<span>' + esc(as === undefined || as === null ? '' : as) + '</span></span>';
+    }
+    function nmFormRow(r) {
+      return '<div class="nm-row">' +
+        '<div style="min-width:0">' +
+          '<div class="opp">' + esc(r.fixture || '') + '</div>' +
+          '<div class="dt">' + esc(arabicDate(r.date) || String(r.date || '')) + '</div>' +
+        '</div>' +
+        '<div class="row gap-2" style="align-items:center;flex:0 0 auto">' +
+          nmScore(r.hs, r.as) + nmResultBadge(r.result) +
+        '</div>' +
+      '</div>';
+    }
+
+    /* ===== ملف التقويم (ICS) — بيتولّد هنا في المتصفح من بيانات المباراة ===== */
+    function icsPad(n) { return (n < 10 ? '0' : '') + n; }
+    function icsBytes(s) {
+      try { return new TextEncoder().encode(s).length; } catch (e) {
+        try { return unescape(encodeURIComponent(s)).length; } catch (e2) { return s.length; }
+      }
+    }
+    function icsFold(line) {
+      const s = String(line || '');
+      let out = '', cur = '', n = 0;
+      for (let i = 0; i < s.length; i++) {
+        const ch = s.charAt(i);
+        const b = icsBytes(ch);
+        if (n + b > 73) { out += cur + '\r\n '; cur = ''; n = 1; }
+        cur += ch; n += b;
+      }
+      return out + cur;
+    }
+    function icsText(v) {
+      return String(v == null ? '' : v)
+        .replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,')
+        .replace(/\r\n|\r|\n/g, '\\n');
+    }
+    function icsYmd(d) { return String(d.getFullYear()) + icsPad(d.getMonth() + 1) + icsPad(d.getDate()); }
+    function buildMatchIcs(m) {
+      const dm = String(m.date || '').match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/);
+      if (!dm) return '';
+      const y = +dm[3], mo = +dm[2], day = +dm[1];
+      const tm = String(m.time || '').match(/^(\d{1,2}):(\d{2})/);
+      const home = m.home || NEXT_TEAM;
+      const away = m.away || m.opponent || 'الخصم';
+      const compShort = String(m.competition || '').split(/\s+[-—]\s+/)[0];
+      const now = new Date();
+      const stamp = icsYmd(now) + 'T' + icsPad(now.getUTCHours()) + icsPad(now.getUTCMinutes()) + icsPad(now.getUTCSeconds()) + 'Z';
+      const uid = 'minya-' + (m.matchId ? String(m.matchId) : icsYmd(new Date(y, mo - 1, day)) + '-' + (m.opponent ? arKey(m.opponent) : 'match')) + '@elminia.sc';
+      const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+        'PRODID:-//Minya SC//Next Match//AR', 'BEGIN:VEVENT'];
+      lines.push('UID:' + uid);
+      lines.push('DTSTAMP:' + stamp);
+      if (tm) {
+        const start = new Date(y, mo - 1, day, +tm[1], +tm[2], 0, 0);
+        const end = new Date(start.getTime() + 2 * 3600 * 1000);
+        lines.push('DTSTART:' + icsYmd(start) + 'T' + icsPad(start.getHours()) + icsPad(start.getMinutes()) + '00');
+        lines.push('DTEND:' + icsYmd(end) + 'T' + icsPad(end.getHours()) + icsPad(end.getMinutes()) + '00');
+      } else {
+        lines.push('DTSTART;VALUE=DATE:' + icsYmd(new Date(y, mo - 1, day)));
+        lines.push('DTEND;VALUE=DATE:' + icsYmd(new Date(y, mo - 1, day + 1)));
+      }
+      lines.push('SUMMARY:' + icsText(home + ' × ' + away));
+      const desc = [];
+      if (compShort) desc.push('البطولة: ' + compShort);
+      if (m.venue) desc.push('الملعب: ' + m.venue);
+      desc.push('المباراة القادمة لنادي المنيا الرياضي — من موقع النادي الرسمي.');
+      lines.push('DESCRIPTION:' + icsText(desc.join('\n')));
+      if (m.venue) lines.push('LOCATION:' + icsText(m.venue));
+      lines.push('STATUS:CONFIRMED');
+      lines.push('BEGIN:VALARM', 'TRIGGER:-PT2H', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsText('مباراة المنيا بعد ساعتين'), 'END:VALARM');
+      lines.push('END:VEVENT', 'END:VCALENDAR');
+      return lines.map(icsFold).join('\r\n') + '\r\n';
+    }
+    function downloadMatchIcs(m) {
+      const txt = buildMatchIcs(m);
+      if (!txt) { toast('تاريخ المباراة مش واضح — مش قادر أعمل ملف التقويم'); return; }
+      try {
+        const blob = new Blob([txt], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'minya-match-' + (dmyToIso(m.date) || 'next') + '.ics';
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { try { URL.revokeObjectURL(url); a.remove(); } catch (e) {} }, 2500);
+        toast('اتحمّل ملف التقويم — افتحه يضيف المباراة عندك');
+      } catch (e) {
+        toast('المتصفح منع التحميل — جرب تفتح الموقع من متصفح تاني');
+      }
+    }
+
+    /* ===== بناء نافذة التفاصيل ===== */
+    function renderNextDetails(m) {
+      const box = $('next-modal-content');
+      if (!box) return;
+      const d = detailsForMatch(m);
+      const home = m.home || NEXT_TEAM;
+      const away = m.away || m.opponent || 'الخصم';
+      const days = daysUntil(m.date);
+      const when = countdownLabel(days);
+      const time = fmtMatchTime(m.time);
+      const compShort = String(m.competition || '').split(/\s+[-—]\s+/)[0];
+      const usHome = String(home).indexOf(NEXT_TEAM) > -1;
+      const oppName = usHome ? away : home;
+      const stHome = teamStanding(home, m.homeId);
+      const stAway = teamStanding(away, m.awayId);
+      const dateTxt = m.date ? (arabicDate(m.date) || m.date) : '';
+
+      const facts = [];
+      if (m.competition) facts.push(['البطولة', m.competition]);
+      if (dateTxt) facts.push(['التاريخ', dateTxt]);
+      if (time) facts.push(['الوقت', time + ' — بتوقيت القاهرة']);
+      if (m.venue) facts.push(['الملعب', m.venue]);
+
+      let html = '<div class="nm-hero">';
+      html += '<div class="row gap-2" style="flex-wrap:wrap;align-items:center">' +
+        '<span class="chip chip-green">المباراة القادمة</span>' +
+        (compShort ? '<span class="chip chip-gold">' + esc(compShort) + '</span>' : '') +
+        (when ? '<span class="nc-when' + ((days !== null && days >= 0 && days <= 3) ? ' soon' : '') + '">' + esc(when) + '</span>' : '') +
+        (m.manual ? '<span class="nc-tag">تعديل من اللوحة</span>' : '') +
+      '</div>';
+      html += '<div class="nm-teams">' +
+        '<div class="nm-side">' + nextCrest(home, m.homeLogo) +
+          '<span class="nm-name">' + esc(home) + '</span>' +
+          '<span class="nm-tag">' + (usHome ? 'فريقنا' : 'على ملعبهم') + '</span></div>' +
+        '<div class="nm-mid">' +
+          (m.finished ? '<span class="nc-score">' + esc(mdScoreOf(m.homeScore)) + ' – ' + esc(mdScoreOf(m.awayScore)) + '</span>' : '<span class="nm-vs">VS</span>') +
+          (time ? '<span class="nm-time">' + esc(time) + '</span>' : '') +
+        '</div>' +
+        '<div class="nm-side">' + nextCrest(away, m.awayLogo) +
+          '<span class="nm-name">' + esc(away) + '</span>' +
+          '<span class="nm-tag">' + (!usHome ? 'فريقنا' : 'ضيوف') + '</span></div>' +
+      '</div>';
+      if (facts.length) {
+        html += '<div class="nm-facts">' + facts.map((f) =>
+          '<div class="nm-fact"><span class="k">' + esc(f[0]) + '</span><span class="v">' + esc(f[1]) + '</span></div>').join('') + '</div>';
+      }
+      html += '</div>';
+
+      /* ترتيب الفريقين من جدولنا */
+      if (stHome || stAway) {
+        const cell = (name, st) => {
+          const cls = String(name).indexOf(NEXT_TEAM) > -1 ? ' class="us"' : '';
+          if (!st) return '<tr' + cls + '><td>' + esc(name) + '</td><td class="na" colspan="4">مش في جدول المجموعة</td></tr>';
+          return '<tr' + cls + '>' +
+            '<td>' + esc(name) + '</td>' +
+            '<td>' + esc(arNum(st.pos)) + '</td>' +
+            '<td>' + esc(arNum(st.played)) + '</td>' +
+            '<td>' + esc(arNum(st.won)) + '</td>' +
+            '<td>' + esc(arNum(st.pts)) + '</td>' +
+          '</tr>';
+        };
+        html += '<h4 class="nm-sec">الترتيب في المجموعة</h4>' +
+          '<table class="nm-tbl"><thead><tr><th>الفريق</th><th>المركز</th><th>لعب</th><th>فوز</th><th>نقاط</th></tr></thead><tbody>' +
+          cell(home, stHome) + cell(away, stAway) + '</tbody></table>';
+      }
+
+      /* آخر نتايج المنيا */
+      const our = ourFormRows(d);
+      if (our.length) {
+        html += '<h4 class="nm-sec">آخر نتايج المنيا</h4>' + our.map(nmFormRow).join('');
+      }
+
+      /* آخر نتايج الخصم (لو المصدر رجّعها) */
+      const oppForm = oppFormRows(d, oppName);
+      if (oppForm.length) {
+        html += '<h4 class="nm-sec">آخر نتايج ' + esc(oppName) + '</h4>' + oppForm.map(nmFormRow).join('');
+      }
+
+      /* المواجهات المباشرة */
+      const h2h = (d && Array.isArray(d.h2h)) ? d.h2h : [];
+      if (h2h.length) {
+        html += '<h4 class="nm-sec">مواجهات مباشرة</h4>' + h2h.map((r) => {
+          const sc = nmScore((r.homeScore === null ? '' : arNum(r.homeScore)), (r.awayScore === null ? '' : arNum(r.awayScore)));
+          return '<div class="nm-row">' +
+            '<div style="min-width:0">' +
+              '<div class="opp">' + esc((r.home || '') + ' × ' + (r.away || '')) + '</div>' +
+              '<div class="dt">' + esc([arabicDate(r.date) || r.date || '', r.venue].filter(Boolean).join(' • ')) + '</div>' +
+            '</div>' +
+            '<div class="row gap-2" style="align-items:center;flex:0 0 auto">' +
+              sc + nmResultBadge(r.result) +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      html += '<div class="nm-actions">' +
+        '<button type="button" class="btn btn-green" data-nm-ics>أضف للتقويم (ICS)</button>' +
+        '<button type="button" class="btn btn-ghost" data-nm-close>إغلاق</button>' +
+      '</div>' +
+      '<p class="nm-note">ملف التقويم بيتولّد من بيانات المباراة نفسها و بيتحمّل على جهازك — مفيش أي خدمة خارجية. الوقت بتوقيت القاهرة.</p>';
+      box.innerHTML = html;
+    }
+
+    function openNextDetails() {
+      let m = null;
+      try { m = pickNext(); } catch (e) { m = null; }
+      if (!m) return;
+      renderNextDetails(m);
+      const el = $('next-modal');
+      if (!el) return;
+      el.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      const card = el.querySelector('.modal-card');
+      if (card) {
+        card.scrollTop = 0;
+        try { card.focus({ preventScroll: true }); } catch (e) { try { card.focus(); } catch (e2) {} }
+      }
+    }
+    function closeNextDetails() {
+      const el = $('next-modal');
+      if (!el) return;
+      el.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+    function initNextDetails() {
+      if (window.__nmInit) return;
+      window.__nmInit = true;
+      const box = $('home-next-match');
+      if (box) {
+        box.addEventListener('click', (e) => { e.preventDefault(); openNextDetails(); });
+        box.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); openNextDetails(); }
+        });
+      }
+      $('close-next-modal')?.addEventListener('click', closeNextDetails);
+      $('next-modal')?.addEventListener('click', (e) => { if (e.target.id === 'next-modal') closeNextDetails(); });
+      $('next-modal-content')?.addEventListener('click', (e) => {
+        if (e.target.closest('[data-nm-close]')) { closeNextDetails(); return; }
+        if (e.target.closest('[data-nm-ics]')) {
+          let mm = null;
+          try { mm = pickNext(); } catch (err) { mm = null; }
+          if (mm) downloadMatchIcs(mm);
+        }
+      });
     }
 
     /* ===== لوحة الأدمن: كارت المباراة القادمة + كل المواعيد ===== */
@@ -4254,6 +4735,7 @@
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
       closeNews();
+      try { closeNextDetails(); } catch (e2) {}
       const _p = $('admin-panel-modal'), _n = $('admin-pin-modal');
       if (_p && _p.classList.contains('open')) closeModal(_p);
       if (_n && _n.classList.contains('open')) closeModal(_n);
@@ -4276,6 +4758,7 @@
     } catch (e) {}
     initLeagueAdmin();
     initNextAdmin();
+    initNextDetails();
     const _bootLeagueSync = () => { try { syncLeague(false); } catch (e) {} };
     dbLoadAll().then(_bootLeagueSync).catch(_bootLeagueSync);
     setTimeout(_bootLeagueSync, 5000);
