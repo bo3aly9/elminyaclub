@@ -731,6 +731,13 @@
       .md-score { font-size: 1.1rem; }
     }
 
+    /* ===== v35.2: الشكاوى (فورم واحد + واتساب) ===== */
+    .cmp-wrap { max-width: 660px; margin-inline: auto; width: 100%; }
+    #complaint-form { background: linear-gradient(180deg, rgba(18, 160, 92, .07), rgba(18, 160, 92, 0) 46%), var(--panel-solid); }
+    .cmp-sent { border: 1px solid rgba(18, 160, 92, .32); background: rgba(18, 160, 92, .08); border-radius: 16px; padding: 14px 16px; }
+    html[data-theme="light"] .cmp-sent { background: rgba(18, 160, 92, .07); }
+    body:not(.admin-on) #complaints-badge { display: none !important; }
+
     /* ===== v35: قوائم الاختيار في لوحة الأدمن ===== */
     select.input { -webkit-appearance: none; appearance: none; padding-inline-end: 32px; cursor: pointer;
       background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
@@ -1044,11 +1051,12 @@
     <!-- ============ 4: الشكاوى والطلبات ============ -->
     <section id="tab-complaints" class="tab-panel hidden">
       <a class="page-ad" data-pagead="complaints" aria-label="مساحة إعلانية"></a>
-      <div class="split" style="grid-template-columns:1fr 1.25fr">
-        <form id="complaint-form" class="card pad stack gap-3 reveal" style="align-self:start">
+      <div class="cmp-wrap">
+        <form id="complaint-form" class="card pad stack gap-3 reveal">
           <div>
             <p class="eyebrow" style="color:#FF8FA0">Support</p>
             <h2 style="font-size:1.2rem;margin-top:4px">تقديم شكوى أو طلب</h2>
+            <p class="xs muted" style="margin-top:6px;line-height:1.95">اكتب شكوتك و ابعت — بتوصل لإدارة النادي على واتساب على طول. الشكاوى مش بتظهر على الموقع، و محدش بيشوفها غير الإدارة.</p>
           </div>
           <div class="field">
             <label for="c-name">اسم العضو</label>
@@ -1056,25 +1064,18 @@
           </div>
           <div class="field">
             <label for="c-text">الشكوى أو الطلب</label>
-            <textarea id="c-text" rows="4" required placeholder="اكتب تفاصيل الشكوى أو الطلب بوضوح..." class="input"></textarea>
+            <textarea id="c-text" rows="5" required placeholder="اكتب تفاصيل الشكوى أو الطلب بوضوح..." class="input"></textarea>
           </div>
-          <div class="field">
-            <label for="c-image">صورة مرفقة (اختياري)</label>
-            <input id="c-image" type="file" accept="image/*" class="input" />
-            <div id="c-image-preview-wrap" class="preview hidden">
-              <img id="c-image-preview" alt="معاينة الصورة المرفقة" />
+          <button type="submit" class="btn btn-red btn-block">إرسال الشكوى على واتساب</button>
+          <div id="complaint-sent" class="hidden cmp-sent">
+            <p class="b" style="font-size:.9rem">الشكوى جاهزة على واتساب</p>
+            <p class="xs muted" style="line-height:1.9;margin-top:5px">افتح واتساب و اضغط إرسال عشان توصل للإدارة. رقم شكوتك: <b id="cs-ref">—</b></p>
+            <div class="row gap-2" style="margin-top:11px;flex-wrap:wrap">
+              <a id="cs-link" class="btn btn-green btn-sm" target="_blank" rel="noopener" href="#">افتح واتساب</a>
+              <button type="button" id="cs-again" class="btn btn-ghost btn-sm">شكوى تانية</button>
             </div>
           </div>
-          <button type="submit" class="btn btn-red btn-block">إرسال الشكوى</button>
         </form>
-
-        <div>
-          <div class="section-head reveal">
-            <h3>سجل الشكاوى والطلبات</h3>
-            <span class="xs muted">تظهر مع الصورة المرفقة وحالة المراجعة</span>
-          </div>
-          <div id="complaints-list" class="stack gap-3"></div>
-        </div>
       </div>
     </section>
   </main>
@@ -1422,9 +1423,7 @@
       ],
       /* v35: مبارايات كارت "مباراة اليوم" — بيظهر الكارت بس لو فيه مباراة بتاريخ النهاردة */
       matchday: [],
-      complaints: [
-        { id: 'c1', name: 'محمود عبد الرحمن', text: 'نرجو مراجعة إضاءة الملعب الفرعي رقم 2 خلال الفترة المسائية.', status: 'قيد المراجعة', date: '25-12-2026', image: '' },
-      ],
+      complaints: [],
     };
 
     let state = loadState();
@@ -1456,6 +1455,29 @@
 
     /* ================= Firestore layer ================= */
     const errCode = (e) => String((e && (e.code || e.message)) || 'error').replace('FirebaseError: ', '').slice(0, 60);
+    /* v35.1: سبب فشل الحفظ في القاعدة — بيظهر للمستخدم بالعربي مع الكود */
+    let dbLastError = '';
+    const FB_ERR_AR = {
+      offline: 'مفيش اتصال بقاعدة البيانات (مكتبة Firebase مش متحمّلة)',
+      'invalid-id': 'المستند ملوش معرّف',
+      'permission-denied': 'الصلاحيات مرفوضة من قواعد Firestore',
+      unauthenticated: 'محتاج تسجيل دخول الأدمن',
+      unavailable: 'السيرفر مش متاح دلوقتي — اتأكد من النت',
+      'failed-precondition': 'قاعدة البيانات محتاجة تفعيل أو فهرس',
+      'not-found': 'المستند مش موجود',
+      'resource-exhausted': 'تجاوزنا حد الاستخدام المسموح',
+      'invalid-argument': 'البيانات المرسلة غير صالحة',
+      'deadline-exceeded': 'الاتصال بطيء جدًا',
+      cancelled: 'العملية اتلغت',
+      internal: 'خطأ داخلي في قاعدة البيانات',
+      unknown: 'خطأ غير معروف',
+    };
+    function fbErrText(code) {
+      const c = String(code || '').trim();
+      const key = c.split(/[\s:/]/)[0];
+      const txt = FB_ERR_AR[key] || 'قاعدة البيانات رفضت العملية';
+      return txt + (c ? ' — ' + c : '');
+    }
     const safe = (p) => p.then((v) => ({ ok: true, v })).catch((e) => ({ ok: false, e }));
 
     function setDbStatus(mode, msg) {
@@ -1497,9 +1519,8 @@
     async function dbLoadAll() {
       if (!fbReady || !fbDb) { setDbStatus('local', fbErr); return false; }
       setDbStatus('loading');
-      const [newsR, compR, adsR, setR, actR, mdR] = await Promise.all([
+      const [newsR, adsR, setR, actR, mdR] = await Promise.all([
         safe(fbDb.collection('news').get()),
-        safe(fbDb.collection('complaints').get()),
         safe(fbDb.collection('ads').doc('main').get()),
         safe(fbDb.collection('settings').doc('main').get()),
         safe(fbDb.collection('activities').get()),
@@ -1514,13 +1535,6 @@
         if (rows.length) state.news = rows.sort((a, b) => (b.order || 0) - (a.order || 0));
         else dbEmpty.news = true;
       } else failMsg = errCode(newsR.e);
-
-      if (compR.ok) {
-        okAny = true;
-        const rows = rowsOf(compR.v);
-        if (rows.length) state.complaints = rows.sort((a, b) => (b.order || 0) - (a.order || 0));
-        else dbEmpty.complaints = true;
-      } else if (!failMsg) failMsg = errCode(compR.e);
 
       if (adsR.ok) {
         okAny = true;
@@ -1565,26 +1579,49 @@
     }
 
     async function dbSet(col, id, data) {
-      if (!fbReady || !fbDb || !id) return false;
+      if (!fbReady || !fbDb) { dbLastError = 'offline'; return false; }
+      if (!id) { dbLastError = 'invalid-id'; return false; }
       const payload = clean(data);
       if (JSON.stringify(payload).length > 900000) {
+        dbLastError = 'payload-too-large';
         toast('الملف كبير على قاعدة البيانات — استخدم صورة أصغر');
         return false;
       }
       try {
         await fbDb.collection(col).doc(String(id)).set(payload, { merge: true });
         dbState = 'firestore';
+        dbLastError = '';
         setDbStatus('firestore');
         return true;
       } catch (e) {
         dbState = 'local';
-        setDbStatus('local', errCode(e));
+        dbLastError = errCode(e);
+        setDbStatus('local', fbErrText(dbLastError));
         return false;
       }
     }
 
     const dbSaveNews = (n, order) => dbSet('news', n.id, { ...n, order: (order != null ? order : (n.order || Date.now())) });
     const dbSaveComplaint = (c, order) => dbSet('complaints', c.id, { ...c, order: (order != null ? order : (c.order || Date.now())) });
+
+    /* v35.2: الشكاوى بتتقرأ للأدمن بس — مفيش أي قراءة عامة */
+    async function loadComplaintsForAdmin() {
+      if (!fbReady || !fbDb || !fbAuth || !fbAuth.currentUser) return false;
+      try {
+        const snap = await fbDb.collection('complaints').get();
+        state.complaints = snap.docs
+          .map((d) => ({ id: d.id, ...(d.data() || {}) }))
+          .sort((a, b) => (b.order || 0) - (a.order || 0));
+        saveState();
+        renderComplaints();
+        return true;
+      } catch (e) {
+        dbLastError = errCode(e);
+        renderComplaints();
+        toast('مش قادر أقرأ الشكاوى — ' + fbErrText(dbLastError));
+        return false;
+      }
+    }
     const dbSaveMember = (m) => dbSet('members', m.id, { ...m });
     const fbDelDoc = (col, id) => (fbReady && fbDb && id)
       ? fbDb.collection(col).doc(String(id)).delete().then(() => true).catch(() => false)
@@ -1600,7 +1637,6 @@
       seededOnce = true;
       const jobs = [];
       if (dbEmpty.news && state.news.length) state.news.forEach((n, i) => jobs.push(dbSaveNews(n, state.news.length - i)));
-      if (dbEmpty.complaints && state.complaints.length) state.complaints.forEach((c, i) => jobs.push(dbSaveComplaint(c, state.complaints.length - i)));
       if (dbEmpty.ads) jobs.push(dbSaveAds());
       if (dbEmpty.settings) jobs.push(dbSaveSettings());
       if (dbEmpty.activities && state.activities && state.activities.length) state.activities.forEach((a, i) => jobs.push(dbSaveActivity(a, state.activities.length - i)));
@@ -1925,6 +1961,7 @@
     /* ===== الأعضاء: بحث مباشر بالكود أو الموبايل (من غير قراءة المجموعة) ===== */
     const digitsOnly = (v) => String(v || '')
       .replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+      .replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
       .replace(/[^0-9]/g, '');
 
     function memberStats(m) {
@@ -2021,13 +2058,20 @@
       }
       res.innerHTML = '';
       if (out.status === 'notfound') {
+        const local = localLookup(digitsOnly(raw));
+        if (local) {
+          res.innerHTML = renderMemberCard(local);
+          msg.textContent = 'العضو موجود على الجهاز بس (لسه ما اترفعش للسيرفر): ' + local.name;
+          msg.className = 'lookup-hint ok';
+          return;
+        }
         msg.textContent = 'مفيش عضو بالكود ده. راجع الكود أو كلّم إدارة النادي.';
         msg.className = 'lookup-hint';
       } else if (out.status === 'offline') {
         msg.textContent = 'تعذر الاتصال بقاعدة البيانات، ومفيش بيانات محفوظة على الجهاز.';
         msg.className = 'lookup-hint err';
       } else {
-        msg.textContent = 'تعذر الاتصال بقاعدة البيانات' + (out.code ? ' (' + out.code + ')' : '') + ' — جرّب تاني بعد شوية.';
+        msg.textContent = 'مش قادر أقرأ من قاعدة البيانات — ' + fbErrText(out.code);
         msg.className = 'lookup-hint err';
       }
     }
@@ -2054,6 +2098,7 @@
             <p class="xs muted">كود ${esc(m.code || m.id || '—')}${m.type ? ' · ' + esc(m.type) : ''}${m.phone ? ' · ' + esc(m.phone) : ''}</p>
           </div>
           <span class="chip ${st.expired ? 'chip-red' : 'chip-green'}">${st.expired ? 'منتهية' : 'سارية'}</span>
+          ${m.pendingSync ? '<span class="chip chip-red" title="اتحفظ على الجهاز بس">مش متحفظ</span>' : ''}
           <div class="row gap-1" style="flex:0 0 auto">
             <button type="button" class="btn btn-ghost btn-sm" onclick="editMember('${esc(m.id)}')">تعديل</button>
             <button type="button" class="btn btn-sm" style="background:rgba(200,16,46,.14);color:#FF8FA0;border:1px solid rgba(200,16,46,.35)" onclick="deleteMember('${esc(m.id)}')">حذف</button>
@@ -2066,13 +2111,34 @@
       if (!fbReady || !fbDb) { renderMemberAdmin(); return false; }
       try {
         const snap = await fbDb.collection('members').get();
-        state.members = snap.docs.map((d) => ({ id: d.id, ...(d.data() || {}) }));
+        const remote = snap.docs.map((d) => ({ id: d.id, ...(d.data() || {}) }));
+        const remoteIds = {};
+        remote.forEach((m) => { remoteIds[m.id] = 1; });
+        // v35.1: أي عضو محفوظ على الجهاز بس (فشل رفعه) ميتشالش من اللستة
+        const pending = (state.members || []).filter((m) => m.pendingSync && !remoteIds[m.id]);
+        state.members = remote.concat(pending);
         saveState();
         renderMemberAdmin();
+        if (pending.length) retryPendingMembers(pending);
         return true;
       } catch (e) {
+        dbLastError = errCode(e);
         renderMemberAdmin();
+        toast('مش قادر أقرأ الأعضاء من قاعدة البيانات — ' + fbErrText(dbLastError));
         return false;
+      }
+    }
+
+    async function retryPendingMembers(list) {
+      let done = 0;
+      for (const m of list) {
+        const ok = await dbSet('members', m.id, { ...m, pendingSync: undefined });
+        if (ok) { m.pendingSync = false; done++; }
+      }
+      if (done) {
+        saveState();
+        renderMemberAdmin();
+        toast('اترفع ' + done + ' عضو كان محفوظ على الجهاز بس');
       }
     }
 
@@ -2157,7 +2223,14 @@
       (async () => {
         const ok = await dbSet('members', code, { ...member });
         if (editId && editId !== code) { try { await fbDelDoc('members', editId); } catch (e) {} }
-        if (!ok) toast('اتحفظ على الجهاز فقط — تعذر الحفظ في قاعدة البيانات');
+        if (ok) {
+          member.pendingSync = false;
+        } else {
+          member.pendingSync = true;
+          toast('اتحفظ على الجهاز بس — ' + fbErrText(dbLastError));
+        }
+        saveState();
+        renderMemberAdmin();
       })();
     });
 
@@ -2271,36 +2344,24 @@
       });
     }
 
+    /* v35.2: الشكاوى مالهاش أي عرض على الموقع — ليستة الأدمن بس */
     function renderComplaints() {
-      $('complaints-badge').textContent = state.complaints.length;
-      const list = $('complaints-list');
-      if (!state.complaints.length) {
-        list.innerHTML = '<div class="empty">لا توجد شكاوى أو طلبات مسجلة حالياً.</div>';
-      } else {
-        list.innerHTML = state.complaints.map((c, i) => `
-          <div class="card cmp lift reveal" style="--d:${i * 60}ms">
-            <div class="cmp-head">
-              <span class="cmp-name">${esc(c.name)}</span>
-              <span class="chip chip-gold">${esc(c.status)}</span>
-            </div>
-            <p>${esc(c.text)}</p>
-            ${c.image ? `<img src="${esc(c.image)}" alt="مرفق الشكوى" />` : ''}
-            <p class="cmp-date">${esc(c.date)}</p>
-          </div>
-        `).join('');
-      }
+      const rows = state.complaints || [];
+      const badge = $('complaints-badge');
+      if (badge) badge.textContent = rows.length;
 
       const adminList = $('admin-complaints-list');
       if (adminList) {
-        adminList.innerHTML = state.complaints.map((c) => `
+        adminList.innerHTML = rows.length ? rows.map((c) => `
           <div class="adm-row" style="flex-direction:column;align-items:stretch;gap:4px">
             <div class="row between gap-2">
-              <span class="b">${esc(c.name)}</span>
+              <span class="b">${esc(c.name)}${c.ref ? ' <span class="xs muted">' + esc(c.ref) + '</span>' : ''}</span>
               <span class="xs" style="color:#5BE3A0;font-weight:800">${esc(c.status)}</span>
             </div>
-            <p class="xs muted">${esc(c.text)}</p>
+            <p class="xs muted" style="white-space:pre-line">${esc(c.text)}</p>
+            <p class="xs muted">${esc(c.date || '')}${c.time ? ' — ' + esc(c.time) : ''}</p>
           </div>
-        `).join('');
+        `).join('') : '<div class="empty">مفيش شكاوى لسه.</div>';
       }
       scanReveals();
     }
@@ -2334,36 +2395,65 @@
       renderAds();
     });
 
-    /* ================= Complaints form ================= */
-    $('c-image').addEventListener('change', async (e) => {
-      const file = e.target.files?.[0];
-      const wrap = $('c-image-preview-wrap');
-      if (!file) { wrap.classList.add('hidden'); return; }
-      const url = await fileToDataURL(file);
-      $('c-image-preview').src = url;
-      wrap.classList.remove('hidden');
+    /* ================= Complaints form (v35.2: واتساب بس، من غير صورة) ================= */
+    const COMPLAINT_WA = '201026465273';
+
+    function complaintWaText(c) {
+      return 'شكوى جديدة — نادي المنيا الرياضي'
+        + '\nرقم الشكوى: ' + c.ref
+        + '\nالاسم: ' + c.name
+        + '\nالتاريخ: ' + c.date + (c.time ? ' — ' + c.time : '')
+        + '\n\n' + c.text;
+    }
+
+    function complaintWaUrl(c) {
+      return 'https://wa.me/' + COMPLAINT_WA + '?text=' + encodeURIComponent(complaintWaText(c));
+    }
+
+    $('complaint-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = ($('c-name').value || '').trim();
+      const text = ($('c-text').value || '').trim();
+      if (!name || !text) { toast('اكتب الاسم و نص الشكوى'); return; }
+
+      const now = new Date();
+      const p = (n) => (n < 10 ? '0' + n : String(n));
+      let h = now.getHours();
+      const ap = h >= 12 ? 'م' : 'ص';
+      h = h % 12; if (!h) h = 12;
+      const item = {
+        id: 'c-' + now.getTime(),
+        ref: 'C-' + now.getFullYear() + p(now.getMonth() + 1) + p(now.getDate()) + '-' + String(Math.floor(1000 + Math.random() * 9000)),
+        name: name,
+        text: text,
+        status: 'قيد المراجعة',
+        date: p(now.getDate()) + '-' + p(now.getMonth() + 1) + '-' + now.getFullYear(),
+        time: h + ':' + p(now.getMinutes()) + ' ' + ap,
+        createdAt: now.toISOString(),
+      };
+
+      // واتساب الأول و بشكل مباشر من ضغطة الزرار عشان المتصفح ميحجبش النافذة
+      const url = complaintWaUrl(item);
+      const win = window.open(url, '_blank');
+
+      // الحفظ في القاعدة للأدمن بس — مش بيتعرض على الموقع
+      state.complaints = [item].concat(state.complaints || []);
+      saveState();
+      renderComplaints();
+      dbSaveComplaint(item).then((ok) => {
+        if (!ok) toast('الشكوى اتسجلت على الجهاز بس — ' + fbErrText(dbLastError));
+      });
+
+      if ($('cs-ref')) $('cs-ref').textContent = item.ref;
+      if ($('cs-link')) $('cs-link').href = url;
+      $('complaint-sent')?.classList.remove('hidden');
+      if (!win) toast('لو واتساب مفتحش لوحده، اضغط «افتح واتساب»');
+      e.target.reset();
     });
 
-    $('complaint-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const imgFile = $('c-image').files?.[0];
-      const image = await fileToDataURL(imgFile);
-      state.complaints.unshift({
-        id: 'c-' + Date.now(),
-        name: $('c-name').value.trim(),
-        text: $('c-text').value.trim(),
-        status: 'قيد المراجعة',
-        date: new Date().toISOString().slice(0, 10),
-        image,
-      });
-      saveState();
-      dbSaveComplaint(state.complaints[0]).then((ok) => {
-        if (!ok) toast('الشكوى اتحفظت على جهازك فقط — تعذر إرسالها للسيرفر');
-      });
-      e.target.reset();
-      $('c-image-preview-wrap').classList.add('hidden');
-      renderComplaints();
-      toast('تم إرسال الشكوى بنجاح');
+    $('cs-again')?.addEventListener('click', () => {
+      $('complaint-sent')?.classList.add('hidden');
+      $('c-name')?.focus();
     });
 
     /* ================= v35: الأنشطة الرياضية (صورة + نبذة) ================= */
@@ -2469,10 +2559,10 @@
         a.name = name; a.desc = desc; a.icon = icon; a.color = color;
         if (imgFile) a.image = await fileToDataURL(imgFile);
         saveState();
-        dbSaveActivity(a);
         resetActForm();
         renderActivities();
-        toast('تم حفظ تعديل النشاط');
+        const okEdit = await dbSaveActivity(a);
+        toast(okEdit ? 'تم حفظ تعديل النشاط' : 'اتحفظ على الجهاز بس — ' + fbErrText(dbLastError));
         return;
       }
 
@@ -2480,10 +2570,10 @@
       const item = { id: 'act-' + Date.now(), name, desc, icon, color, image };
       state.activities = [item].concat(actList());
       saveState();
-      dbSaveActivity(item);
       resetActForm();
       renderActivities();
-      toast('تم إضافة النشاط' + (image ? ' بالصورة' : ''));
+      const okAdd = await dbSaveActivity(item);
+      toast(okAdd ? ('تم إضافة النشاط' + (image ? ' بالصورة' : '')) : 'اتحفظ على الجهاز بس — ' + fbErrText(dbLastError));
     });
 
     /* ================= v35: كارت مباراة اليوم ================= */
@@ -2614,7 +2704,7 @@
 
     $('md-cancel')?.addEventListener('click', () => { resetMdForm(); toast('اتلغى التعديل'); });
 
-    $('admin-md-form')?.addEventListener('submit', (e) => {
+    $('admin-md-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const editId = $('md-edit-id') ? $('md-edit-id').value : '';
       const home = ($('md-home')?.value || '').trim();
@@ -2633,20 +2723,20 @@
         if (!m) { resetMdForm(); return; }
         Object.assign(m, { home, away, date, time, venue, status, homeScore, awayScore });
         saveState();
-        dbSaveMatch(m);
         resetMdForm();
         renderMatchday();
-        toast('تم حفظ تعديل المباراة');
+        const okEdit = await dbSaveMatch(m);
+        toast(okEdit ? 'تم حفظ تعديل المباراة' : 'اتحفظ على الجهاز بس — ' + fbErrText(dbLastError));
         return;
       }
 
       const item = { id: 'md-' + Date.now(), home, away, date, time, venue, status, homeScore, awayScore };
       state.matchday = [item].concat(mdList());
       saveState();
-      dbSaveMatch(item);
       resetMdForm();
       renderMatchday();
-      toast(date === localTodayISO() ? 'تم إضافة المباراة — ظهرت في الرئيسية' : 'تم إضافة المباراة');
+      const okAdd = await dbSaveMatch(item);
+      toast(okAdd ? (date === localTodayISO() ? 'تم إضافة المباراة — ظهرت في الرئيسية' : 'تم إضافة المباراة') : 'اتحفظ على الجهاز بس — ' + fbErrText(dbLastError));
     });
 
     /* ================= Admin ================= */
@@ -2674,6 +2764,7 @@
       renderMemberAdmin();
       renderActAdmin();
       renderMatchAdmin();
+      loadComplaintsForAdmin();
       if ($('md-date') && !$('md-date').value) $('md-date').value = localTodayISO();
       if (!window.__membersMigrated) {
         window.__membersMigrated = true;
@@ -2757,11 +2848,12 @@
         image,
       });
       saveState();
-      dbSaveNews(state.news[0]);
       e.target.reset();
       renderNews();
       renderHome();
-      toast('تم نشر الخبر بالصورة في تبويب أخبار النادي');
+      dbSaveNews(state.news[0]).then((ok) => {
+        toast(ok ? 'تم نشر الخبر بالصورة في تبويب أخبار النادي' : 'الخبر اتحفظ على جهازك بس — ' + fbErrText(dbLastError));
+      });
     });
 
     // الشعار الرسمي مدمج داخل الملف. أي شعار يرفعه الأدمن من اللوحة بيستبدله،
