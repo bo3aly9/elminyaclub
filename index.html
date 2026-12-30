@@ -698,6 +698,8 @@
     .member-card.expired .mc-avatar { background: linear-gradient(135deg, #C8102E, #7A0A1C); color: #fff; }
     .lookup-hint.err { color: #FF8FA0; }
     .lookup-hint.ok { color: #5BE3A0; }
+    /* v36.3: خانة كود العضوية تاخد مكانها جنب زرار البحث بدل ما تنزل لوحدها */
+    #member-search-form .input { flex: 1 1 220px; width: auto; min-width: 0; }
     .member-empty { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: .86rem; color: var(--muted); }
 
     /* ===== v35: صور الأنشطة الرياضية ===== */
@@ -880,6 +882,7 @@
             <span class="chip chip-green">موسم 2026 / 2027</span>
           </div>
           <div id="home-matches-list" class="stack gap-2"></div>
+          <p id="next-match" class="xs muted" style="margin-top:12px;line-height:1.9;display:none"></p>
         </div>
 
         <div class="card pad reveal" style="--d:120ms">
@@ -901,6 +904,7 @@
               <tbody id="standings-tbody"></tbody>
             </table>
           </div>
+          <p id="league-meta" class="xs muted" style="margin-top:10px;line-height:1.9"></p>
         </div>
       </div>
 
@@ -1358,6 +1362,61 @@
         <div id="admin-md-list" class="stack gap-2" style="margin-top:12px"></div>
       </div>
 
+      <!-- v37: النتائج و ترتيب الدوري — تحديث تلقائي من فى جول -->
+      <div class="adm-block" data-perm="content">
+        <h4>النتائج و ترتيب الدوري — تحديث تلقائي</h4>
+        <p class="xs muted" style="margin-bottom:10px;line-height:1.9">الترتيب و آخر النتائج بيتجيبوا من <b>فى جول</b> — المصدر الوحيد اللي بيغطي <b>دوري القسم الثاني (ب) / المجموعة الأولى (ب)</b>. لو المصدر وقع، الموقع بيفضل يعرض آخر نسخة محفوظة، و انت تقدر تعدّل يدوي من هنا في أي وقت.</p>
+        <p id="lg-status" class="xs" style="line-height:1.9;margin-bottom:10px"></p>
+        <div class="row gap-2" style="flex-wrap:wrap;align-items:center">
+          <button type="button" id="lg-sync" class="btn btn-green btn-sm">تحديث من المصدر الآن</button>
+          <label class="xs row gap-2" style="align-items:center;margin:0"><input type="checkbox" id="lg-auto" /> تحديث تلقائي</label>
+          <button type="button" id="lg-reset" class="btn btn-ghost btn-sm">استعادة نسخة المصدر</button>
+        </div>
+
+        <details id="lg-relay-box" style="margin-top:12px">
+          <summary class="xs" style="cursor:pointer;font-weight:800;color:#FFD166">ربط المصدر (خطوة مرة واحدة — ٣ دقايق)</summary>
+          <div class="stack gap-2" style="margin-top:10px">
+            <p class="xs muted" style="line-height:1.9">فى جول مبيسمحش للمتصفح يقرأ منها مباشرة، فمحتاجين رابط صغير مجاني على حساب جوجل بتاعك (Apps Script). تعمله مرة واحدة و خلاص:</p>
+            <ol class="xs muted" style="line-height:2;padding-inline-start:18px;margin:0">
+              <li>افتح <b>script.google.com</b> من متصفح كمبيوتر → New project.</li>
+              <li>امسح الكود اللي موجود، و الصق الكود اللي تحت (زرار «انسخ الكود»).</li>
+              <li>Deploy → New deployment → Web app → Execute as: <b>Me</b> · Who has access: <b>Anyone</b> → Deploy و وافق على الصلاحيات.</li>
+              <li>انسخ لينك الـ Web app (بينتهي بـ <b>/exec</b>)، الصقه في الخانة اللي تحت، و اضغط حفظ.</li>
+            </ol>
+            <button type="button" id="lg-copy" class="btn btn-gold btn-sm" style="align-self:flex-start">انسخ الكود</button>
+            <pre id="lg-code" class="xs" style="max-height:150px;overflow:auto;direction:ltr;text-align:left;background:rgba(0,0,0,.35);padding:10px;border-radius:10px;white-space:pre;margin:0"></pre>
+            <div class="field"><label for="lg-relay">لينك الرابط (Web app URL)</label><input id="lg-relay" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="input" style="direction:ltr;text-align:left" /></div>
+            <div class="row gap-2"><button type="button" id="lg-relay-save" class="btn btn-green btn-sm">حفظ اللينك</button></div>
+          </div>
+        </details>
+
+        <h5 style="margin-top:16px;font-size:.92rem">آخر النتائج (تعديل يدوي)</h5>
+        <form id="lg-match-form" class="stack gap-2">
+          <input type="hidden" id="lgm-edit-id" value="" />
+          <div class="grid-2">
+            <div class="field"><label for="lgm-fixture">المباراة</label><input id="lgm-fixture" type="text" required placeholder="البداري × المنيا" class="input" /></div>
+            <div class="field"><label for="lgm-date">التاريخ</label><input id="lgm-date" type="text" placeholder="22-12-2026" class="input" /></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label for="lgm-score">النتيجة</label><input id="lgm-score" type="text" placeholder="0 – 1" class="input" /></div>
+            <div class="field"><label for="lgm-status">الحالة</label><input id="lgm-status" type="text" placeholder="انتهت • مركز شباب البداري" class="input" /></div>
+          </div>
+          <div class="row gap-2" style="flex-wrap:wrap">
+            <button type="submit" id="lgm-submit" class="btn btn-gold btn-sm">إضافة النتيجة</button>
+            <button type="button" id="lgm-cancel" class="btn btn-ghost btn-sm" style="display:none">إلغاء التعديل</button>
+          </div>
+        </form>
+        <div id="lg-matches-list" class="stack gap-2" style="margin-top:12px"></div>
+
+        <h5 style="margin-top:18px;font-size:.92rem">جدول الترتيب (تعديل يدوي)</h5>
+        <p class="xs muted" style="margin-bottom:8px">عدّل الأرقام اللي محتاجها و اضغط حفظ. الترتيب النهائي بيتبني على خانة الترتيب.</p>
+        <div id="lg-standings-editor" class="stack gap-2"></div>
+        <div class="row gap-2" style="flex-wrap:wrap;margin-top:10px">
+          <button type="button" id="lg-standings-save" class="btn btn-green btn-sm">حفظ الترتيب</button>
+          <button type="button" id="lg-standings-add" class="btn btn-ghost btn-sm">إضافة فريق</button>
+        </div>
+      </div>
+
       <div class="adm-block" data-perm="super" id="adm-users-block">
         <h4 id="admin-user-title">إدارة حسابات الأدمن</h4>
         <p class="xs muted" style="margin-bottom:10px;line-height:1.9">سوبر أدمن بس. كل حساب ليه يوزر و باسورد و دور: <b>محرر</b> (أخبار و مباريات و أنشطة)، <b>عضويات</b> (الأعضاء بس)، <b>سوبر أدمن</b> (كل حاجة).</p>
@@ -1431,19 +1490,37 @@
         members: { image: '', link: '', text: 'مساحة إعلانية في صفحة الأعضاء' },
         complaints: { image: '', link: '', text: 'مساحة إعلانية في صفحة الشكاوى' },
       },
+      /* v37: دي آخر نسخة محققة من "فى جول" (٣٠ ديسمبر ٢٠٢٦) — بتتحدث تلقائي بعد كده
+         و بتتحفظ في Firestore، و لو المصدر وقع الموقع بيعرض آخر نسخة محفوظة. */
       matches: [
-        { date: '22-12-2026', fixture: 'مركز شباب البداري × المنيا', score: '0 – 1', status: 'انتهت • فوز المنيا' },
-        { date: '09-12-2026', fixture: 'المنيا × نجوم مصر', score: '2 – 1', status: 'انتهت • فوز المنيا' },
-        { date: '02-12-2026', fixture: 'بني سويف × المنيا', score: '0 – 5', status: 'انتهت • استاد بني سويف' },
-        { date: '25-11-2026', fixture: 'تليفونات بني سويف × المنيا', score: '3 – 1', status: 'انتهت • استاد بني سويف' },
+        { date: '22-12-2026', fixture: 'البداري × المنيا', score: '0 – 1', status: 'انتهت • مركز شباب البداري' },
+        { date: '09-12-2026', fixture: 'المنيا × نجوم مصر', score: '2 – 1', status: 'انتهت' },
+        { date: '02-12-2026', fixture: 'بني سويف × المنيا', score: '0 – 5', status: 'انتهت • استاد بني سويف (مصر)' },
+        { date: '25-11-2026', fixture: 'تليفونات بني سويف × المنيا', score: '3 – 1', status: 'انتهت • استاد بني سويف (مصر)' },
       ],
       standings: [
-        { pos: 1, team: 'نادي المنيا', played: 12, won: 8, pts: 27, highlight: true },
-        { pos: 2, team: 'بني سويف', played: 12, won: 7, pts: 24, highlight: false },
-        { pos: 3, team: 'تليفونات بني سويف', played: 12, won: 6, pts: 21, highlight: false },
-        { pos: 4, team: 'شبان أسيوط', played: 12, won: 5, pts: 18, highlight: false },
-        { pos: 5, team: 'مركز شباب البداري', played: 12, won: 4, pts: 14, highlight: false },
+        { pos: 1, team: 'المنيا', played: 13, won: 9, pts: 30, highlight: true },
+        { pos: 2, team: 'جولدن جيت', played: 12, won: 8, pts: 27, highlight: false },
+        { pos: 3, team: 'مصر للمقاصة', played: 12, won: 6, pts: 22, highlight: false },
+        { pos: 4, team: 'بني سويف', played: 12, won: 5, pts: 19, highlight: false },
+        { pos: 5, team: 'ناصر الفكرية', played: 12, won: 3, pts: 16, highlight: false },
+        { pos: 6, team: 'تليفونات بني سويف', played: 12, won: 4, pts: 15, highlight: false },
+        { pos: 7, team: 'نجوم مصر', played: 12, won: 3, pts: 14, highlight: false },
+        { pos: 8, team: 'شبان أسيوط', played: 12, won: 2, pts: 9, highlight: false },
+        { pos: 9, team: 'سيلا', played: 12, won: 2, pts: 8, highlight: false },
+        { pos: 10, team: 'البداري', played: 13, won: 1, pts: 5, highlight: false },
       ],
+      /* v37: حالة مزامنة النتائج — المصدر، وقت آخر تحديث، لينك الرابط، المباراة القادمة */
+      league: {
+        updatedAt: 1798634700000,
+        source: 'فى جول',
+        mode: 'seed',
+        auto: true,
+        relay: '',
+        competition: 'دوري القسم الثاني (ب) — المجموعة الأولى (ب)',
+        next: { date: '20-01-2027', time: '14:30', venue: 'ملعب الأسيوطي (مصر)', fixture: 'مصر للمقاصة × المنيا' },
+        today: null,
+      },
       ads: [
         { id: 'ad1', sponsor: 'مجموعة النيل الطبية بالمنيا', offer: 'خصم 20% لأعضاء نادي المنيا على الفحوصات والتحاليل', tag: 'راعي طبي رسمي', image: 'https://placehold.co/640x320/007A3D/FFFFFF?text=Nile+Medical+Sponsor' },
         { id: 'ad2', sponsor: 'مطعم وحلواني الكورنيش', offer: 'خصم 15% لجميع أسر أعضاء نادي المنيا 1928', tag: 'ضيافة ومطاعم', image: 'https://placehold.co/640x320/C8102E/FFFFFF?text=El+Kornish+Sponsor' },
@@ -1478,6 +1555,7 @@
           merged.pageAds[k] = { ...basePa[k], ...(merged.pageAds[k] || {}) };
         });
         merged.headAds = normalizeHeadAds(merged.headAds || merged.headerAds);
+        merged.league = { ...DEFAULT_STATE.league, ...(merged.league || {}) };
         return merged;
       } catch (e) {
         return structuredClone(DEFAULT_STATE);
@@ -1600,6 +1678,8 @@
           const d = adsR.v.data() || {};
           if (d.headAds) state.headAds = normalizeHeadAds(d.headAds);
           if (d.pageAds) state.pageAds = { ...DEFAULT_STATE.pageAds, ...d.pageAds };
+          if (Array.isArray(d.ads) && d.ads.length) state.ads = d.ads;
+          else dbEmpty.ads = true;
         } else dbEmpty.ads = true;
       } else if (!failMsg) failMsg = errCode(adsR.e);
 
@@ -1608,6 +1688,15 @@
         if (setR.v.exists) {
           const d = setR.v.data() || {};
           if (typeof d.clubLogo === 'string') state.clubLogo = d.clubLogo;
+          /* v37: النسخة المحفوظة من نتايج و ترتيب الدوري */
+          if (d.league && typeof d.league === 'object' && Number(d.league.updatedAt || 0) > Number(leagueMeta().updatedAt || 0)) {
+            const lg = d.league;
+            const st = normStandings(lg.standings);
+            const mt = normMatches(lg.matches);
+            if (st.length >= 2) state.standings = st;
+            if (mt.length) state.matches = mt;
+            state.league = { ...DEFAULT_STATE.league, ...lg };
+          }
         } else dbEmpty.settings = true;
       } else if (!failMsg) failMsg = errCode(setR.e);
 
@@ -1640,9 +1729,13 @@
       if (!fbReady || !fbDb) { dbLastError = 'offline'; return false; }
       if (!id) { dbLastError = 'invalid-id'; return false; }
       const payload = clean(data);
-      if (JSON.stringify(payload).length > 900000) {
+      const payloadJson = JSON.stringify(payload);
+      const payloadBytes = (typeof TextEncoder !== 'undefined')
+        ? new TextEncoder().encode(payloadJson).length
+        : payloadJson.length;
+      if (payloadBytes > 900000) {
         dbLastError = 'payload-too-large';
-        toast('الملف كبير على قاعدة البيانات — استخدم صورة أصغر');
+        toast('الملف كبير على قاعدة البيانات (حد Firestore ميجا) — استخدم صورة أصغر');
         return false;
       }
       try {
@@ -1682,12 +1775,406 @@
     }
     const dbSaveMember = (m) => dbSet('members', m.id, { ...m });
     const fbDelDoc = (col, id) => (fbReady && fbDb && id)
-      ? fbDb.collection(col).doc(String(id)).delete().then(() => true).catch(() => false)
+      ? fbDb.collection(col).doc(String(id)).delete().then(() => true).catch((e) => { dbLastError = errCode(e); return false; })
       : Promise.resolve(false);
-    const dbSaveAds = () => dbSet('ads', 'main', { headAds: state.headAds || [], pageAds: state.pageAds || {} });
+    /* v36.3: الإعلانات (كروت الرعاة) بقت بتتحفظ في قاعدة البيانات كمان —
+       قبل كده كانت على جهاز الأدمن بس و الزوار مكانوش بيشوفوها. */
+    const dbSaveAds = () => dbSet('ads', 'main', { headAds: state.headAds || [], pageAds: state.pageAds || {}, ads: state.ads || [] });
     const dbSaveSettings = () => dbSet('settings', 'main', { clubLogo: state.clubLogo || '' });
     const dbSaveActivity = (a, order) => dbSet('activities', a.id, { ...a, order: (order != null ? order : (a.order || Date.now())) });
     const dbSaveMatch = (m) => dbSet('matchday', m.id, { ...m });
+
+    /* كود الرابط (Apps Script) — بيتعرض في لوحة الأدمن عشان المستخدم ينسخه */
+    const RELAY_CODE = "/**\n * ============================================================\n *  راوتر نتايج نادي المنيا  —  Google Apps Script\n *  بيجيب نتايج الفريق و ترتيب المجموعة من \"فى جول\" و يرجّعهم JSON\n *  للموقع (لأن المتصفح مبيسمحش للموقع يقرأ من فى جول مباشرة).\n * ============================================================\n *  خطوات التركيب (مرة واحدة، ٣ دقايق):\n *  ١) افتح script.google.com و اعمل مشروع جديد باسم \"Minya League\".\n *  ٢) امسح الكود اللي موجود، و الصق الكود ده كله، و اضغط Save.\n *  ٣) Deploy > New deployment > نوعه Web app\n *      - Execute as: Me\n *      - Who has access: Anyone\n *      و اضغط Deploy و وافق على الصلاحيات.\n *  ٤) انسخ لينك الـ Web app (بينتهي بـ /exec) و الصقه في خانة\n *      \"لينك الرابط\" في لوحة الأدمن و اضغط حفظ.\n *  بعد كده الموقع بيحدّث نفسه كل ٣٠ دقيقة. الكاش ٢٠ دقيقة\n *  (مهما زار ناس كتير، فى جول بيتطلبش أكتر من ٣ مرات في الساعة).\n * ============================================================\n */\n\nvar CFG = {\n  STANDINGS: 'https://www.filgoal.com/championships/1697/standings/%D8%AF%D9%88%D8%B1%D9%8A-%D8%A7%D9%84%D9%82%D8%B3%D9%85-%D8%A7%D9%84%D8%AB%D8%A7%D9%86%D9%8A-%D8%A8-%D8%A7%D9%84%D9%85%D8%AC%D9%85%D9%88%D8%B9%D8%A9-%D8%A7%D9%84%D8%A3%D9%88%D9%84%D9%89-%D8%A8',\n  RESULTS: 'https://www.filgoal.com/teams/1058/matches-results/%D8%A7%D9%84%D9%85%D9%86%D9%8A%D8%A7',\n  FIXTURES: 'https://www.filgoal.com/teams/1058/matches-fixtures/%D8%A7%D9%84%D9%85%D9%86%D9%8A%D8%A7',\n  TEAM: 'المنيا',\n  COMPETITION: 'دوري القسم الثاني (ب) - المجموعة الأولى (ب)',\n  CACHE_SECONDS: 1200\n};\n\nfunction doGet(e) {\n  var params = (e && e.parameter) || {};\n  var cache = CacheService.getScriptCache();\n  if (params.fresh !== '1') {\n    var hit = cache.get('league');\n    if (hit) return out_(hit);\n  }\n  var payload;\n  try {\n    payload = buildPayload_();\n  } catch (err) {\n    payload = { ok: false, error: String((err && err.message) || err) };\n  }\n  var body = JSON.stringify(payload);\n  if (payload.ok) cache.put('league', body, CFG.CACHE_SECONDS);\n  return out_(body);\n}\n\nfunction out_(body) {\n  return ContentService.createTextOutput(body).setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction fetchHtml_(url) {\n  var res = UrlFetchApp.fetch(url, {\n    muteHttpExceptions: true,\n    followRedirects: true,\n    headers: {\n      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36',\n      'Accept-Language': 'ar,en;q=0.8'\n    }\n  });\n  var code = res.getResponseCode();\n  if (code !== 200) throw new Error('http ' + code + ' — ' + url);\n  return res.getContentText('UTF-8');\n}\n\nfunction buildPayload_() {\n  var p = buildPayload(\n    fetchHtml_(CFG.STANDINGS),\n    fetchHtml_(CFG.RESULTS),\n    fetchHtml_(CFG.FIXTURES),\n    CFG.TEAM,\n    CFG.COMPETITION\n  );\n  return p;\n}\n\n/* ===== تحويل صفحات فى جول إلى JSON نضيف ===== */\nfunction stripTags(s) {\n  return String(s || '')\n    .replace(/<[^>]*>/g, ' ')\n    .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '\"')\n    .replace(/&#39;/g, \"'\").replace(/&lt;/g, '<').replace(/&gt;/g, '>')\n    .replace(/\\s+/g, ' ').trim();\n}\n\nfunction parseStandings(html) {\n  var out = [], blocks = String(html || '').split('<div class=\"fg_rw');\n  for (var i = 1; i < blocks.length; i++) {\n    var b = blocks[i], dtls = b.indexOf('fg_cl dtls');\n    if (dtls > -1) b = b.slice(0, dtls);\n    var cells = [], re = /<div class=\"fg_cl (t1|t2|t3)[^\"]*\">([\\s\\S]*?)<\\/div>/g, m;\n    while ((m = re.exec(b))) cells.push(stripTags(m[2]));\n    if (cells.length < 11 || !/^\\d+$/.test(cells[0])) continue;\n    out.push({\n      pos: +cells[0], team: cells[1], played: +cells[2], home: +cells[3], away: +cells[4],\n      won: +cells[5], lost: +cells[6], drawn: +cells[7], gf: +cells[8], ga: +cells[9], pts: +cells[10]\n    });\n  }\n  return out;\n}\n\nfunction parseMatches(html) {\n  var out = [], blocks = String(html || '').split('<div class=\"cin_cntnr\">');\n  for (var i = 1; i < blocks.length; i++) {\n    var b = blocks[i];\n    var compM = /<p>\\s*<a[^>]*>([\\s\\S]*?)<\\/a>/.exec(b);\n    var sideRe = /<div class=\"(f|s)\">[\\s\\S]*?<strong>([\\s\\S]*?)<\\/strong>[\\s\\S]*?<b>[\\s\\S]*?<\\/text>([^<]*)<\\/b>/g, sm;\n    var sides = [];\n    while ((sm = sideRe.exec(b))) sides.push({ side: sm[1], team: stripTags(sm[2]), score: sm[3] });\n    if (sides.length < 2) continue;\n    var stM = /<span class=\"status[^\"]*\">([\\s\\S]*?)<\\/span>/.exec(b);\n    var aux = [], auxRe = /<div class=\"match-aux\">([\\s\\S]*?)<\\/div>/.exec(b);\n    if (auxRe) {\n      var sRe = /<span>([\\s\\S]*?)<\\/span>/g, s2;\n      while ((s2 = sRe.exec(auxRe[1]))) aux.push(stripTags(s2[1]));\n    }\n    var dt = aux.length > 1 ? aux[aux.length - 1] : '';\n    var dm = /(\\d{2}-\\d{2}-\\d{4})/.exec(dt);\n    var tm = /(\\d{2}:\\d{2})/.exec(dt);\n    out.push({\n      competition: compM ? stripTags(compM[1]) : '',\n      home: sides[0].team, away: sides[1].team,\n      homeScore: /^\\s*\\d+\\s*$/.test(sides[0].score) ? +sides[0].score.trim() : null,\n      awayScore: /^\\s*\\d+\\s*$/.test(sides[1].score) ? +sides[1].score.trim() : null,\n      status: stM ? stripTags(stM[1]) : '',\n      date: dm ? dm[1] : '', time: tm ? tm[1] : '', venue: aux.length > 1 ? aux[0] : ''\n    });\n  }\n  return out;\n}\n\nfunction todayKey_() {\n  var d = new Date();\n  var p = function (n) { return (n < 10 ? '0' : '') + n; };\n  return p(d.getDate()) + '-' + p(d.getMonth() + 1) + '-' + d.getFullYear();\n}\n\nfunction buildPayload(htmlStandings, htmlResults, htmlFixtures, team, competition) {\n  var teamName = team || 'المنيا';\n  var st = parseStandings(htmlStandings);\n  if (!st.length) return { ok: false, error: 'standings-empty' };\n  var res = parseMatches(htmlResults), fix = parseMatches(htmlFixtures);\n  var isUs = function (n) { return String(n || '').indexOf(teamName) > -1; };\n  var standings = st.map(function (r) {\n    return { pos: r.pos, team: r.team, played: r.played, won: r.won, drawn: r.drawn, lost: r.lost,\n             gf: r.gf, ga: r.ga, pts: r.pts, highlight: isUs(r.team) };\n  });\n  var finished = res.filter(function (m) { return m.status === 'انتهت' && m.homeScore !== null; });\n  var matches = finished.slice(0, 5).map(function (m) {\n    return {\n      date: m.date,\n      fixture: m.home + ' × ' + m.away,\n      score: m.homeScore + ' – ' + m.awayScore,\n      status: 'انتهت' + (m.venue ? ' • ' + m.venue : '')\n    };\n  });\n  var byDate = function (a, b) {\n    var ka = a.date.split('-').reverse().join('') + (a.time || '');\n    var kb = b.date.split('-').reverse().join('') + (b.time || '');\n    return ka < kb ? -1 : (ka > kb ? 1 : 0);\n  };\n  var soon = fix.filter(function (m) { return m.status !== 'انتهت' && m.date; }).sort(byDate)[0] ||\n             res.filter(function (m) { return m.status !== 'انتهت' && m.date; }).sort(byDate)[0] || null;\n  var todayStr = todayKey_();\n  var todayMatch = res.filter(function (m) { return m.date === todayStr; }).sort(byDate)[0] || null;\n  var pack = function (m) {\n    return m ? { date: m.date, time: m.time, venue: m.venue, status: m.status, fixture: m.home + ' × ' + m.away } : null;\n  };\n  return {\n    ok: true,\n    source: 'فى جول',\n    updatedAt: new Date().toISOString(),\n    competition: competition || (st.length && res[0] ? res[0].competition : '') || '',\n    standings: standings,\n    matches: matches,\n    next: pack(soon),\n    today: pack(todayMatch)\n  };\n}\n";
+
+    /* ================= v37: النتائج و ترتيب الدوري (تحديث تلقائي من فى جول) =================
+       الفكرة: الموقع بيقرأ نسخة محفوظة من Firestore فورًا (سريع و شغال دايمًا)،
+       و بعدها بيحاول يجيب نسخة أحدث من "الرابط" (Apps Script) لو عدّى ٣٠ دقيقة.
+       لو المصدر وقع، النسخة المحفوظة هي اللي بتتعرض — مفيش شاشة فاضية. */
+    const LEAGUE_REFRESH_MIN = 30;
+    const LEAGUE_TEAM_MATCH = 'المنيا';
+
+    function leagueMeta() {
+      if (!state.league || typeof state.league !== 'object') state.league = { ...DEFAULT_STATE.league };
+      return state.league;
+    }
+    let leagueRelayOverride = '';
+    function leagueRelayUrl() {
+      return String(leagueRelayOverride || leagueMeta().relay || '').trim();
+    }
+    function leagueAgeMinutes() {
+      const t = Number(leagueMeta().updatedAt || 0);
+      if (!t) return Infinity;
+      return (Date.now() - t) / 60000;
+    }
+    function fmtWhen(ts) {
+      const d = new Date(Number(ts) || 0);
+      if (!d.getTime()) return '—';
+      try {
+        return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' }) + ' · ' +
+          d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+      } catch (e) { return d.toLocaleString(); }
+    }
+    function localDDMMYYYY(d) {
+      const x = d || new Date();
+      const p = (n) => (n < 10 ? '0' : '') + n;
+      return p(x.getDate()) + '-' + p(x.getMonth() + 1) + '-' + x.getFullYear();
+    }
+
+    function renderLeagueMeta() {
+      const m = leagueMeta();
+      const box = $('league-meta');
+      if (box) {
+        const stale = leagueAgeMinutes() > 60 * 24 * 8;
+        const how = m.mode === 'auto' ? 'تحديث تلقائي' : (m.mode === 'manual' ? 'تعديل يدوي' : 'نسخة محفوظة');
+        box.innerHTML = 'المصدر: <b>' + esc(m.source || 'فى جول') + '</b> · ' + how +
+          ' · آخر تحديث: ' + esc(fmtWhen(m.updatedAt)) +
+          (stale ? ' · <b style="color:#FFD166">البيانات قديمة — جرب تحديث</b>' : '');
+      }
+      const nb = $('next-match');
+      if (nb) {
+        const t = m.today;
+        const n = m.next;
+        let html = '';
+        if (t && t.fixture && t.date === localDDMMYYYY()) {
+          html = '<b style="color:#5BE3A0">مباراة النهاردة:</b> ' + esc(t.fixture) +
+            (t.time ? ' — ' + esc(t.time) : '') + (t.venue ? ' · ' + esc(t.venue) : '');
+        } else if (n && n.fixture) {
+          html = '<b style="color:#5BE3A0">المباراة القادمة:</b> ' + esc(n.fixture) + ' — ' + esc(n.date || '') +
+            (n.time ? ' · ' + esc(n.time) : '') + (n.venue ? ' · ' + esc(n.venue) : '');
+        }
+        nb.innerHTML = html;
+        nb.style.display = html ? '' : 'none';
+      }
+    }
+
+    function normStandings(rows) {
+      if (!Array.isArray(rows)) return [];
+      return rows.map((r, i) => ({
+        pos: Number(r.pos) || (i + 1),
+        team: String(r.team || '').trim(),
+        played: Number(r.played) || 0,
+        won: Number(r.won) || 0,
+        pts: Number(r.pts) || 0,
+        highlight: !!r.highlight || String(r.team || '').indexOf(LEAGUE_TEAM_MATCH) > -1,
+      })).filter((r) => r.team).sort((a, b) => a.pos - b.pos);
+    }
+    function normMatches(rows) {
+      if (!Array.isArray(rows)) return [];
+      return rows.map((r) => ({
+        date: String(r.date || ''),
+        fixture: String(r.fixture || ''),
+        score: String(r.score || ''),
+        status: String(r.status || ''),
+      })).filter((r) => r.fixture);
+    }
+
+    function applyLeagueData(data, mode) {
+      if (!data || typeof data !== 'object') return false;
+      const st = normStandings(data.standings);
+      if (st.length < 2) return false;
+      const mt = normMatches(data.matches || data.results);
+      const prev = leagueMeta();
+      state.standings = st;
+      if (mt.length) state.matches = mt;
+      const packNext = (x) => (x && x.fixture) ? {
+        date: String(x.date || ''), time: String(x.time || ''),
+        venue: String(x.venue || ''), fixture: String(x.fixture || ''),
+      } : null;
+      state.league = {
+        ...prev,
+        updatedAt: Number(data.updatedAt) || Date.now(),
+        source: String(data.source || 'فى جول'),
+        mode: mode || 'auto',
+        competition: String(data.competition || prev.competition || ''),
+        next: packNext(data.next) || prev.next || null,
+        today: packNext(data.today),
+      };
+      saveState();
+      try { renderHome(); } catch (e) {}
+      try { renderLeagueAdmin(); } catch (e) {}
+      return true;
+    }
+
+    async function dbSaveLeague() {
+      if (!fbReady || !fbDb) return false;
+      return dbSet('settings', 'main', { league: state.league });
+    }
+
+    let leagueSyncing = false;
+    async function syncLeague(force) {
+      const relay = leagueRelayUrl();
+      if (!relay) return { ok: false, reason: 'no-relay' };
+      const m = leagueMeta();
+      if (!force && m.auto === false) return { ok: false, reason: 'off' };
+      if (!force && leagueAgeMinutes() < LEAGUE_REFRESH_MIN) return { ok: false, reason: 'fresh' };
+      if (leagueSyncing) return { ok: false, reason: 'busy' };
+      leagueSyncing = true;
+      let timer = null;
+      try {
+        const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+        if (ctrl) timer = setTimeout(() => ctrl.abort(), 20000);
+        const url = relay + (relay.indexOf('?') > -1 ? '&' : '?') + 'v=' + Date.now();
+        const res = await fetch(url, ctrl ? { signal: ctrl.signal, cache: 'no-store' } : { cache: 'no-store' });
+        if (!res.ok) throw new Error('http-' + res.status);
+        const data = await res.json();
+        if (!data || data.ok === false || !Array.isArray(data.standings)) throw new Error('bad-payload');
+        const ok = applyLeagueData(data, 'auto');
+        if (ok && adminProfile) await dbSaveLeague();
+        return { ok: ok, reason: ok ? '' : 'bad-payload' };
+      } catch (e) {
+        const nm = e && e.name;
+        return { ok: false, reason: nm === 'AbortError' ? 'timeout' : String((e && (e.message || e)) || 'error').slice(0, 40) };
+      } finally {
+        if (timer) clearTimeout(timer);
+        leagueSyncing = false;
+      }
+    }
+
+    /* ===== لوحة الأدمن: إدارة النتائج و الترتيب ===== */
+    function renderLeagueMatchesAdmin() {
+      const box = $('lg-matches-list');
+      if (!box) return;
+      const rows = Array.isArray(state.matches) ? state.matches : [];
+      if (!rows.length) { box.innerHTML = '<div class="empty xs">مفيش نتايج مسجلة.</div>'; return; }
+      box.innerHTML = rows.map((m, i) => (
+        '<div class="row between gap-2" style="align-items:center;border:1px solid rgba(255,255,255,.09);border-radius:10px;padding:8px 10px">' +
+          '<div style="min-width:0"><div class="xs" style="font-weight:800">' + esc(m.fixture) + '</div>' +
+          '<div class="xs muted">' + esc(m.date) + ' · ' + esc(m.status) + '</div></div>' +
+          '<div class="row gap-2" style="align-items:center;flex:0 0 auto">' +
+            '<span class="score">' + esc(m.score) + '</span>' +
+            '<button type="button" class="btn btn-ghost btn-sm" data-lgm-edit="' + i + '">تعديل</button>' +
+            '<button type="button" class="btn btn-red btn-sm" data-lgm-del="' + i + '">حذف</button>' +
+          '</div>' +
+        '</div>'
+      )).join('');
+    }
+
+    const LG_GRID = 'display:grid;grid-template-columns:44px 1fr 56px 56px 56px 38px;gap:6px;align-items:center';
+    function lgStandingRow(s, i) {
+      const cell = (f, v, numeric) => '<input class="input" data-lgf="' + f + '" value="' + esc(v) + '" ' +
+        (numeric ? 'inputmode="numeric" style="padding:6px;min-width:0;text-align:center" ' : 'style="padding:6px;min-width:0" ') + '/>';
+      return '<div data-lgp="' + i + '" style="' + LG_GRID + '">' +
+        cell('pos', s.pos, true) +
+        cell('team', s.team, false) +
+        cell('played', s.played, true) +
+        cell('won', s.won, true) +
+        cell('pts', s.pts, true) +
+        '<button type="button" class="btn btn-red btn-sm" data-lgp-del="' + i + '" style="padding:4px 8px">×</button>' +
+        '</div>';
+    }
+
+    function renderLeagueStandingsAdmin() {
+      const box = $('lg-standings-editor');
+      if (!box) return;
+      const rows = Array.isArray(state.standings) ? state.standings : [];
+      const hcell = (t, align) => '<span style="text-align:' + (align || 'center') + ';padding:0 4px">' + t + '</span>';
+      const head = '<div class="xs muted" style="' + LG_GRID + '">' +
+        hcell('#') + hcell('الفريق', 'right') + hcell('لعب') + hcell('فوز') + hcell('نقاط') + '<span></span></div>';
+      box.innerHTML = '<div style="overflow-x:auto"><div style="min-width:400px">' + head +
+        '<div class="stack gap-2" style="margin-top:6px">' + rows.map((s, i) => lgStandingRow(s, i)).join('') + '</div>' +
+        '</div></div>';
+    }
+
+    function resetLgMatchForm() {
+      if (!$('lg-match-form')) return;
+      $('lg-match-form').reset();
+      $('lgm-edit-id').value = '';
+      if ($('lgm-submit')) $('lgm-submit').textContent = 'إضافة النتيجة';
+      if ($('lgm-cancel')) $('lgm-cancel').style.display = 'none';
+    }
+
+    function renderLeagueAdmin() {
+      if (!$('lg-status')) return;
+      const m = leagueMeta();
+      const relay = leagueRelayUrl();
+      const modeTxt = m.mode === 'auto' ? 'تحديث تلقائي' : (m.mode === 'manual' ? 'تعديل يدوي' : 'نسخة محفوظة');
+      $('lg-status').innerHTML = 'الحالة: <b style="color:' + (relay ? '#5BE3A0' : '#FFD166') + '">' +
+        (relay ? (m.auto === false ? 'متصل بالمصدر (التحديث التلقائي متوقف)' : 'متصل بالمصدر') : 'المصدر مش مربوط') +
+        '</b> · ' + modeTxt + ' · آخر تحديث: ' + esc(fmtWhen(m.updatedAt)) +
+        (relay ? ' · بيتحدث كل ' + LEAGUE_REFRESH_MIN + ' دقيقة' : '');
+      if ($('lg-relay') && document.activeElement !== $('lg-relay')) $('lg-relay').value = relay;
+      if ($('lg-auto')) $('lg-auto').checked = m.auto !== false;
+      if ($('lg-code') && $('lg-code').dataset.filled !== '1') {
+        $('lg-code').textContent = RELAY_CODE;
+        $('lg-code').dataset.filled = '1';
+      }
+      renderLeagueMatchesAdmin();
+      renderLeagueStandingsAdmin();
+    }
+
+    function initLeagueAdmin() {
+      if (window.__lgInit) return;
+      window.__lgInit = true;
+
+      $('lg-sync')?.addEventListener('click', async () => {
+        if (!leagueRelayUrl()) {
+          toast('اربط المصدر الأول من "ربط المصدر" تحت');
+          if ($('lg-relay-box')) $('lg-relay-box').open = true;
+          return;
+        }
+        const btn = $('lg-sync');
+        const label = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'بيحدّث…';
+        const r = await syncLeague(true);
+        btn.disabled = false;
+        btn.textContent = label;
+        if (r.ok) toast('تم تحديث النتائج و الترتيب من فى جول');
+        else toast('التحديث فشل (' + (r.reason || 'error') + ') — البيانات القديمة زي ما هي');
+        renderLeagueAdmin();
+      });
+
+      $('lg-reset')?.addEventListener('click', async () => {
+        if (!leagueRelayUrl()) { toast('اربط المصدر الأول'); return; }
+        const r = await syncLeague(true);
+        toast(r.ok ? 'رجعت لنسخة المصدر' : 'مش قادر أجيب نسخة من المصدر (' + (r.reason || 'error') + ')');
+        renderLeagueAdmin();
+      });
+
+      $('lg-auto')?.addEventListener('change', async (e) => {
+        leagueMeta().auto = !!e.target.checked;
+        saveState();
+        const ok = adminProfile ? await dbSaveLeague() : false;
+        toast((e.target.checked ? 'التحديث التلقائي اتفعّل' : 'التحديث التلقائي اتوقف') + (ok ? '' : ' — على الجهاز ده بس'));
+        renderLeagueAdmin();
+      });
+
+      $('lg-relay-save')?.addEventListener('click', async () => {
+        const v = String($('lg-relay').value || '').trim();
+        if (v && !/^https:\/\//i.test(v)) { toast('لينك الرابط لازم يبدأ بـ https://'); return; }
+        leagueMeta().relay = v;
+        saveState();
+        const ok = await dbSaveLeague();
+        toast(ok ? 'اتحفظ اللينك — هيشتغل على كل الأجهزة' : 'اتحفظ على الجهاز ده بس — ' + fbErrText(dbLastError));
+        if (v) {
+          const r = await syncLeague(true);
+          toast(r.ok ? 'تم التحديث من المصدر ✅' : 'اللينك متحفظ بس التحديث فشل (' + (r.reason || 'error') + ')');
+        }
+        renderLeagueAdmin();
+      });
+
+      $('lg-copy')?.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(RELAY_CODE);
+          toast('اتنسخ — الصقه في Apps Script');
+        } catch (e) {
+          const pre = $('lg-code');
+          try {
+            const r = document.createRange();
+            r.selectNodeContents(pre);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(r);
+            toast('الكود متحدد — اضغط Ctrl+C');
+          } catch (e2) { toast('مش قادر أنسخ — افتح الكود و حدده بنفسك'); }
+        }
+      });
+
+      $('lg-match-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const item = {
+          date: $('lgm-date').value.trim(),
+          fixture: $('lgm-fixture').value.trim(),
+          score: $('lgm-score').value.trim(),
+          status: $('lgm-status').value.trim() || 'انتهت',
+        };
+        if (!item.fixture) { toast('اكتب اسم المباراة'); return; }
+        const editId = $('lgm-edit-id').value;
+        const list = Array.isArray(state.matches) ? state.matches.slice() : [];
+        if (editId !== '') list[+editId] = item; else list.unshift(item);
+        state.matches = list;
+        leagueMeta().mode = 'manual';
+        leagueMeta().updatedAt = Date.now();
+        saveState();
+        renderHome();
+        resetLgMatchForm();
+        renderLeagueAdmin();
+        const ok = await dbSaveLeague();
+        toast(ok ? 'اتحفظت النتيجة' : 'اتحفظت على الجهاز ده بس — ' + fbErrText(dbLastError));
+      });
+
+      $('lgm-cancel')?.addEventListener('click', resetLgMatchForm);
+
+      $('lg-matches-list')?.addEventListener('click', async (e) => {
+        const ed = e.target.closest('[data-lgm-edit]');
+        const del = e.target.closest('[data-lgm-del]');
+        if (ed) {
+          const i = +ed.dataset.lgmEdit;
+          const m = state.matches[i];
+          if (!m) return;
+          $('lgm-edit-id').value = String(i);
+          $('lgm-fixture').value = m.fixture || '';
+          $('lgm-date').value = m.date || '';
+          $('lgm-score').value = m.score || '';
+          $('lgm-status').value = m.status || '';
+          $('lgm-submit').textContent = 'حفظ التعديل';
+          $('lgm-cancel').style.display = '';
+          return;
+        }
+        if (del) {
+          const i = +del.dataset.lgmDel;
+          if (!state.matches[i]) return;
+          if (!confirm('تحذف النتيجة دي؟')) return;
+          state.matches = state.matches.filter((_, k) => k !== i);
+          leagueMeta().mode = 'manual';
+          leagueMeta().updatedAt = Date.now();
+          saveState();
+          renderHome();
+          renderLeagueAdmin();
+          const ok = await dbSaveLeague();
+          toast(ok ? 'اتحذفت' : 'اتشالت من الجهاز ده بس — ' + fbErrText(dbLastError));
+        }
+      });
+
+      $('lg-standings-editor')?.addEventListener('click', (e) => {
+        const del = e.target.closest('[data-lgp-del]');
+        if (!del) return;
+        const row = del.closest('[data-lgp]');
+        if (row) row.remove();
+      });
+
+      $('lg-standings-add')?.addEventListener('click', () => {
+        const box = $('lg-standings-editor');
+        if (!box) return;
+        const holder = box.querySelector('.stack') || box;
+        const n = holder.querySelectorAll('[data-lgp]').length;
+        const div = document.createElement('div');
+        div.innerHTML = lgStandingRow({ pos: n + 1, team: '', played: 0, won: 0, pts: 0 }, n);
+        holder.appendChild(div.firstElementChild);
+      });
+
+      $('lg-standings-save')?.addEventListener('click', async () => {
+        const rows = [];
+        document.querySelectorAll('#lg-standings-editor [data-lgp]').forEach((row) => {
+          const val = (f) => {
+            const el = row.querySelector('[data-lgf="' + f + '"]');
+            return el ? el.value : '';
+          };
+          const team = String(val('team')).trim();
+          if (!team) return;
+          rows.push({
+            pos: Number(val('pos')) || rows.length + 1,
+            team: team,
+            played: Number(val('played')) || 0,
+            won: Number(val('won')) || 0,
+            pts: Number(val('pts')) || 0,
+            highlight: team.indexOf(LEAGUE_TEAM_MATCH) > -1,
+          });
+        });
+        if (rows.length < 2) { toast('محتاج فريقين على الأقل'); return; }
+        rows.sort((a, b) => a.pos - b.pos);
+        rows.forEach((r, i) => { r.pos = i + 1; });
+        state.standings = rows;
+        leagueMeta().mode = 'manual';
+        leagueMeta().updatedAt = Date.now();
+        saveState();
+        renderHome();
+        renderLeagueAdmin();
+        const ok = await dbSaveLeague();
+        toast(ok ? 'تم حفظ الترتيب' : 'اتحفظ على الجهاز ده بس — ' + fbErrText(dbLastError));
+      });
+    }
 
     let seededOnce = false;
     async function dbSeedIfNeeded() {
@@ -1717,7 +2204,8 @@
       window.__t = setTimeout(() => el.classList.remove('show'), 2800);
     }
 
-    function fileToDataURL(file) {
+    function fileToDataURL(file, opts) {
+      const o = opts || {};
       return new Promise((resolve) => {
         if (!file) return resolve('');
         const plain = () => {
@@ -1730,7 +2218,9 @@
         // ضغط كل صورة قبل الحفظ: 900px للصور العادية (JPEG 0.75)، و500px للـ PNG
         // عشان الشفافية (زي شعار النادي) متتحولش لخلفية سوداء.
         const isPng = /png$/i.test(file.type) || /\.png$/i.test(file.name || '');
-        const maxSide = isPng ? 500 : 800;
+        const maxSide = o.maxSide || (isPng ? 500 : 800);
+        const quality = typeof o.quality === 'number' ? o.quality : 0.7;
+        const forceJpeg = !!o.forceJpeg;
         try {
           const img = new Image();
           const url = URL.createObjectURL(file);
@@ -1741,9 +2231,11 @@
               const h = Math.max(1, Math.round(img.height * scale));
               const c = document.createElement('canvas');
               c.width = w; c.height = h;
-              c.getContext('2d').drawImage(img, 0, 0, w, h);
+              const ctx = c.getContext('2d');
+              if (forceJpeg) { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); }
+              ctx.drawImage(img, 0, 0, w, h);
               URL.revokeObjectURL(url);
-              resolve(isPng ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.7));
+              resolve((isPng && !forceJpeg) ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', quality));
             } catch (err) { URL.revokeObjectURL(url); plain(); }
           };
           img.onerror = () => { URL.revokeObjectURL(url); plain(); };
@@ -1846,7 +2338,7 @@
       $('home-ads-grid').innerHTML = ads.map((a, i) => `
         <article class="card sponsor lift reveal" style="--d:${i * 70}ms">
           <div class="shot">
-            <img src="${esc(a.image) || 'https://placehold.co/640x320/007A3D/FFFFFF?text=Ad+Banner'}" alt="${esc(a.sponsor)}" loading="lazy" onerror="this.src='https://placehold.co/640x320/007A3D/FFFFFF?text=Ad+Banner'" />
+            <img src="${esc(a.image) || 'https://placehold.co/640x320/007A3D/FFFFFF?text=Ad+Banner'}" alt="${esc(a.sponsor)}" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/640x320/007A3D/FFFFFF?text=Ad+Banner'" />
             <span class="tag">${esc(a.tag || 'مساحة إعلانية')}</span>
           </div>
           <div class="body">
@@ -1877,14 +2369,14 @@
       scanReveals();
     }
 
-    window.deleteAd = function (id) {
+    window.deleteAd = async function (id) {
       if (state.ads.length <= 1) { toast('يجب الإبقاء على إعلان واحد على الأقل'); return; }
       state.ads = state.ads.filter((a) => a.id !== id);
       state.adIndex = 0;
       saveState();
-      dbSaveAds();
+      const ok = await dbSaveAds();
       renderAds();
-      toast('تم حذف الإعلان');
+      toast(ok ? 'تم حذف الإعلان' : 'اتشال من جهازك بس — ' + fbErrText(dbLastError));
     };
 
     function renderHome() {
@@ -1893,7 +2385,7 @@
         $('hero-news-title').textContent = topNews.title;
         const heroFull = String(topNews.body || '');
         $('hero-news-body').textContent = heroFull.length > 150 ? heroFull.slice(0, 150).replace(/\s+\S*$/, '') + '…' : heroFull;
-        $('hero-news-date').textContent = topNews.date || 'المركز الإعلامي';
+        $('hero-news-date').textContent = newsDateLabel(topNews.date) || 'المركز الإعلامي';
         const heroMore = $('hero-read-more');
         if (heroMore) heroMore.onclick = () => openNews(topNews.id);
       }
@@ -1929,6 +2421,7 @@
           <td style="font-weight:900">${esc(s.pts)}</td>
         </tr>
       `).join('');
+      renderLeagueMeta();
     }
 
     function renderNews() {
@@ -1943,10 +2436,10 @@
         return `
         <article class="card news lift reveal" data-news="${esc(n.id)}" role="button" tabindex="0" style="--d:${i * 70}ms">
           <div class="shot">
-            <img src="${esc(n.image) || 'https://placehold.co/600x360/007A3D/FFFFFF?text=El+Minia+SC'}" alt="${esc(n.title)}" loading="lazy" onerror="this.src='https://placehold.co/600x360/007A3D/FFFFFF?text=El+Minia+SC'" />
+            <img src="${esc(n.image) || 'https://placehold.co/600x360/007A3D/FFFFFF?text=El+Minia+SC'}" alt="${esc(n.title)}" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/600x360/007A3D/FFFFFF?text=El+Minia+SC'" />
           </div>
           <div class="body">
-            <span class="date">${esc(n.date || '')}</span>
+            <span class="date">${esc(newsDateLabel(n.date))}</span>
             <h3>${esc(n.title)}</h3>
             <p class="excerpt">${esc(excerpt)}</p>
             <span class="more">أكمل القراءة ←</span>
@@ -1982,7 +2475,7 @@
       const img = n.image || 'https://placehold.co/1000x560/007A3D/FFFFFF?text=El+Minia+SC+1928';
       box.innerHTML = `
         <img class="news-detail-img" src="${esc(img)}" alt="${esc(n.title)}" onerror="this.style.display='none'" />
-        ${n.date ? `<span class="news-detail-date">${esc(n.date)}</span>` : ''}
+        ${n.date ? `<span class="news-detail-date">${esc(newsDateLabel(n.date))}</span>` : ''}
         <h4 class="news-detail-title">${esc(n.title)}</h4>
         <p class="news-detail-body">${esc(n.body)}</p>
         <a class="page-ad" data-pagead="news" aria-label="مساحة إعلانية" style="margin-top:18px"></a>
@@ -2023,23 +2516,46 @@
       .replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
       .replace(/[^0-9]/g, '');
 
+    /* v36.3: التواريخ بتتقري كتاريخ محلي (سنة-شهر-يوم) مش UTC —
+       عشان «فاضل كام يوم» و «منتهية» يطلعوا مضبوطين. */
+    function parseDay(v) {
+      const t = String(v == null ? '' : v).trim();
+      const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t);
+      if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+      const d = new Date(t);
+      return isNaN(d) ? null : new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    }
+
     function memberStats(m) {
-      const end = new Date(m && m.end);
-      const start = new Date(m && m.start);
-      if (!m || isNaN(end)) return { ok: false, expired: false, daysLeft: null, pct: 0, known: false };
+      const end = parseDay(m && m.end);
+      const start = parseDay(m && m.start);
+      if (!m || !end) return { ok: false, expired: false, daysLeft: null, pct: 0, known: false };
       const today = new Date(); today.setHours(0, 0, 0, 0);
-      const daysLeft = Math.ceil((end.getTime() - today.getTime()) / 86400000);
-      const total = Math.max(1, end.getTime() - (isNaN(start) ? today.getTime() : start.getTime()));
+      const daysLeft = Math.round((end.getTime() - today.getTime()) / 86400000);
+      const total = Math.max(1, end.getTime() - (start ? start.getTime() : today.getTime()));
       const pct = Math.max(0, Math.min(100, Math.round(((end.getTime() - today.getTime()) / total) * 100)));
-      return { ok: true, expired: daysLeft < 0, daysLeft: daysLeft, pct: pct, known: true };
+      return { ok: true, expired: end.getTime() < today.getTime(), daysLeft: daysLeft, pct: pct, known: true };
     }
 
     function fmtDay(v) {
       if (!v) return '—';
-      const d = new Date(v);
-      if (isNaN(d)) return v;
+      const d = parseDay(v);
+      if (!d) return v;
       const p = (n) => String(n).padStart(2, '0');
       return `${p(d.getDate())}-${p(d.getMonth() + 1)}-${d.getFullYear()}`;
+    }
+
+    /* v36.3: تاريخ الخبر بصيغة الموقع (يوم-شهر-سنة) و بالتوقيت المحلي —
+       قبل كده كان بيتحفظ ISO بتوقيت UTC فكان ممكن يطلع تاريخ اليوم اللي فات. */
+    function todayDMY() {
+      const d = new Date();
+      const p = (n) => String(n).padStart(2, '0');
+      return `${p(d.getDate())}-${p(d.getMonth() + 1)}-${d.getFullYear()}`;
+    }
+
+    function newsDateLabel(v) {
+      const t = String(v || '');
+      return /^\d{4}-\d{2}-\d{2}/.test(t) ? fmtDay(t) : t;
     }
 
     function renderMemberCard(m) {
@@ -2237,16 +2753,19 @@
       $('admin-member-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     };
 
-    window.deleteMember = function (id) {
+    window.deleteMember = async function (id) {
       const m = (state.members || []).find((x) => x.id === id);
       if (!m) return;
-      state.members = state.members.filter((x) => x.id !== id);
+      /* v36.3: بنستنى الحذف من القاعدة قبل ما نقول تم — عشان ميتقالش تم و العضو لسه موجود */
+      const ok = await fbDelDoc('members', id);
+      if (!ok && fbReady && fbDb) {
+        toast('مش قادر أحذف العضو من قاعدة البيانات — ' + fbErrText(dbLastError || 'error'));
+        return;
+      }
+      state.members = (state.members || []).filter((x) => x.id !== id);
       saveState();
       renderMemberAdmin();
       toast('تم حذف العضو');
-      (async () => {
-        try { await fbDelDoc('members', id); } catch (e) {}
-      })();
     };
 
     $('admin-member-form')?.addEventListener('submit', async (e) => {
@@ -2591,11 +3110,15 @@
       $('admin-act-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     };
 
-    window.deleteActivity = function (id) {
+    window.deleteActivity = async function (id) {
       const a = actList().find((x) => x.id === id);
+      const ok = await fbDelDoc('activities', id);
+      if (!ok && fbReady && fbDb) {
+        toast('مش قادر أحذف النشاط من قاعدة البيانات — ' + fbErrText(dbLastError || 'error'));
+        return;
+      }
       state.activities = actList().filter((x) => x.id !== id);
       saveState();
-      fbDelDoc('activities', id);
       renderActivities();
       toast('تم حذف النشاط' + (a ? ': ' + a.name : ''));
     };
@@ -2753,10 +3276,14 @@
       $('admin-md-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     };
 
-    window.deleteMatch = function (id) {
+    window.deleteMatch = async function (id) {
+      const ok = await fbDelDoc('matchday', id);
+      if (!ok && fbReady && fbDb) {
+        toast('مش قادر أحذف المباراة من قاعدة البيانات — ' + fbErrText(dbLastError || 'error'));
+        return;
+      }
       state.matchday = mdList().filter((x) => x.id !== id);
       saveState();
-      fbDelDoc('matchday', id);
       renderMatchday();
       toast('تم حذف المباراة');
     };
@@ -2830,6 +3357,7 @@
       renderActAdmin();
       renderMatchAdmin();
       renderNewsAdmin();
+      renderLeagueAdmin();
       if (adminProfile && adminProfile.role === 'super') { loadComplaintsForAdmin(); loadAdminUsers(); }
       if ($('md-date') && !$('md-date').value) $('md-date').value = localTodayISO();
       if (adminProfile && (adminProfile.role === 'super' || adminProfile.role === 'members') && !window.__membersMigrated) {
@@ -2899,6 +3427,7 @@
     $('admin-signout')?.addEventListener('click', async () => {
       try { if (fbAuth) await fbAuth.signOut(); } catch (e) {}
       closeModal(panelModal);
+      clearAdminCache();
       toast('تم تسجيل الخروج');
     });
 
@@ -2910,6 +3439,7 @@
         } else {
           adminProfile = null;
           applyRoleUI();
+          clearAdminCache();
         }
         const out = $('admin-signout');
         if (out) out.style.display = (user && adminProfile) ? '' : 'none';
@@ -2945,7 +3475,7 @@
         id: 'n-' + Date.now(),
         title,
         body,
-        date: new Date().toISOString().slice(0, 10),
+        date: todayDMY(),
         image: image || 'https://placehold.co/600x360/007A3D/FFFFFF?text=El+Minia+SC',
       });
       saveState();
@@ -3065,7 +3595,7 @@
         const ad = state.ads.find((a) => a.id === editId);
         if (!ad) { resetAdForm(); return; }
         ad.sponsor = sponsor; ad.tag = tag; ad.offer = offer;
-        if (imgFile) ad.image = await fileToDataURL(imgFile);
+        if (imgFile) ad.image = await fileToDataURL(imgFile, { maxSide: 900, quality: 0.72, forceJpeg: true });
         state.adIndex = 0;
         saveState();
         dbSaveAds();
@@ -3075,7 +3605,7 @@
         return;
       }
 
-      const image = await fileToDataURL(imgFile);
+      const image = await fileToDataURL(imgFile, { maxSide: 900, quality: 0.72, forceJpeg: true });
       state.ads.unshift({ id: 'ad-' + Date.now(), sponsor, tag, offer, image });
       state.adIndex = 0;
       saveState();
@@ -3101,7 +3631,7 @@
       for (const k of ['news', 'members', 'complaints']) {
         const cfg = state.pageAds[k] || {};
         const f = $('pa-' + k + '-file')?.files?.[0];
-        if (f) cfg.image = await fileToDataURL(f);
+        if (f) cfg.image = await fileToDataURL(f, { maxSide: 1000, quality: 0.75, forceJpeg: true });
         cfg.text = ($('pa-' + k + '-text')?.value || '').trim();
         cfg.link = ($('pa-' + k + '-link')?.value || '').trim();
         state.pageAds[k] = cfg;
@@ -3218,7 +3748,13 @@
     });
     $('close-news-modal')?.addEventListener('click', closeNews);
     $('news-modal')?.addEventListener('click', (e) => { if (e.target.id === 'news-modal') closeNews(); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeNews(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      closeNews();
+      const _p = $('admin-panel-modal'), _n = $('admin-pin-modal');
+      if (_p && _p.classList.contains('open')) closeModal(_p);
+      if (_n && _n.classList.contains('open')) closeModal(_n);
+    });
 
     switchTab(state.activeTab || 'home', false);
     renderAds();
@@ -3230,7 +3766,15 @@
     renderMatchday();
     scanReveals();
     onScroll();
-    dbLoadAll();
+    /* ?relay=<url> — تجربة لينك جديد على الجهاز ده بس، من غير ما يتحفظ */
+    try {
+      const _rp = new URLSearchParams(location.search).get('relay');
+      if (_rp) { leagueRelayOverride = _rp; state.league = { ...leagueMeta(), auto: true, updatedAt: 0 }; }
+    } catch (e) {}
+    initLeagueAdmin();
+    const _bootLeagueSync = () => { try { syncLeague(false); } catch (e) {} };
+    dbLoadAll().then(_bootLeagueSync).catch(_bootLeagueSync);
+    setTimeout(_bootLeagueSync, 5000);
     setTimeout(() => movePill(document.querySelector('.nav-tab.active')), 120);
     window.addEventListener('load', () => movePill(document.querySelector('.nav-tab.active')));
 
@@ -3268,6 +3812,17 @@
       };
       applyRoleUI();
       return adminProfile;
+    }
+
+    /* v36.3: بيانات الشكاوى و الأعضاء متتسيبش على الجهاز بعد الخروج */
+    function clearAdminCache() {
+      try {
+        state.complaints = [];
+        state.members = [];
+        saveState();
+        renderComplaints();
+        renderMemberAdmin();
+      } catch (e) {}
     }
 
     function applyRoleUI() {
@@ -3475,7 +4030,7 @@
           '<div class="row gap-2 grow" style="min-width:0">' +
             '<div style="min-width:0">' +
               '<p class="b" style="font-size:.76rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(n.title) + '</p>' +
-              '<p class="xs muted">' + esc(n.date || '') + '</p>' +
+              '<p class="xs muted">' + esc(newsDateLabel(n.date)) + '</p>' +
             '</div></div>' +
           '<div class="row gap-1" style="flex:0 0 auto">' +
             '<button type="button" class="btn btn-ghost btn-sm" data-nact="edit">تعديل</button>' +
