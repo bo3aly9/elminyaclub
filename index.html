@@ -3358,10 +3358,9 @@
     }
 
     async function createAuthUser(username, password) {
-      var token = await fbAuth.currentUser.getIdToken();
       var res = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + encodeURIComponent(FIREBASE_CONFIG.apiKey), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: usernameToEmail(username), password: password, returnSecureToken: false }),
       });
       var data = await res.json().catch(function () { return {}; });
