@@ -39,6 +39,12 @@
     }
   </script>
   <!-- ============================================================
+       v40 — ٣١ ديسمبر ٢٠٢٦
+       • صورة مجلس الإدارة (بانر الرئيسية) بقت تتغير من لوحة الأدمن
+       • رفع صورة + معاينة قبل الحفظ + رجوع للصورة الأصلية
+       • الصورة بتتضغط في المتصفح و بتتحفظ في settings/main (نفس مستند الإعدادات)
+       ============================================================ -->
+  <!-- ============================================================
        v39 — ٣٠ ديسمبر ٢٠٢٦
        • تفاصيل المباراة القادمة بقت جوه الموقع (نافذة) — مفيش لينك بيطلّع على فى جول
        • ترتيب الفريقين، آخر نتايج المنيا و الخصم، و المواجهات المباشرة
@@ -839,6 +845,12 @@
       .next-card { padding: 16px 14px !important; }
     }
 
+    /* ===== v40: معاينة صورة مجلس الإدارة (لوحة الأدمن) ===== */
+    .board-prev-wrap { position: relative; width: 100%; aspect-ratio: 2131 / 738; border-radius: 14px; overflow: hidden; border: 1px solid var(--line-2); background: #07231A; }
+    .board-prev-wrap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+    .board-prev-tag { position: absolute; top: 8px; inset-inline-start: 8px; font-size: .58rem; font-weight: 900; padding: 3px 9px; border-radius: 999px; color: #06231A; background: #FFD166; }
+    .board-note { font-size: .62rem; color: var(--muted); line-height: 1.9; margin-top: 8px; }
+    .board-note b { color: #FFD166; }
   </style>
 </head>
 <body>
@@ -1282,6 +1294,21 @@
       </div>
 
       <div class="adm-block" data-perm="super">
+        <h4>صورة مجلس الإدارة (بانر الرئيسية)</h4>
+        <p class="xs muted" style="margin-bottom:10px;line-height:1.8">الصورة اللي بتظهر تحت الهيدر في الصفحة الرئيسية. أفضل مقاس <b style="direction:ltr;display:inline-block">1920 × 665</b> — أي صورة تانية بتتقص من الجناب تلقائيًا عشان البانر يفضل بنفس شكله.</p>
+        <div class="board-prev-wrap">
+          <img id="board-preview" alt="معاينة صورة مجلس الإدارة" />
+          <span class="board-prev-tag" id="board-prev-tag">الحالية</span>
+        </div>
+        <div class="row gap-2" style="flex-wrap:wrap;margin-top:10px">
+          <input id="admin-board-input" type="file" accept="image/*" class="input grow" />
+          <button id="admin-board-save" type="button" class="btn btn-green btn-sm">حفظ الصورة</button>
+          <button id="admin-board-reset" type="button" class="btn btn-ghost btn-sm">استعادة الصورة الأصلية</button>
+        </div>
+        <p class="board-note" id="board-note">المعروض دلوقتي الصورة الأصلية المدمجة في الموقع.</p>
+      </div>
+
+      <div class="adm-block" data-perm="super">
         <h4 id="admin-ad-title">إضافة مساحة إعلانية جديدة (صورة / بانر)</h4>
         <form id="admin-ad-form" class="stack gap-2">
           <input type="hidden" id="aa-edit-id" value="" />
@@ -1636,6 +1663,8 @@
       activeTab: 'home',
       adIndex: 0,
       clubLogo: '',
+      /* v40: صورة مجلس الإدارة (بانر الرئيسية) — data URL محفوظ في settings/main */
+      boardImage: '',
       headAds: [null, null, null],
       members: [],
       pageAds: {
@@ -1853,6 +1882,7 @@
         if (setR.v.exists) {
           const d = setR.v.data() || {};
           if (typeof d.clubLogo === 'string') state.clubLogo = d.clubLogo;
+          if (typeof d.boardImage === 'string') state.boardImage = d.boardImage;
           /* v37: النسخة المحفوظة من نتايج و ترتيب الدوري */
           if (d.league && typeof d.league === 'object' && Number(d.league.updatedAt || 0) > Number(leagueMeta().updatedAt || 0)) {
             const lg = d.league;
@@ -1945,7 +1975,7 @@
     /* v36.3: الإعلانات (كروت الرعاة) بقت بتتحفظ في قاعدة البيانات كمان —
        قبل كده كانت على جهاز الأدمن بس و الزوار مكانوش بيشوفوها. */
     const dbSaveAds = () => dbSet('ads', 'main', { headAds: state.headAds || [], pageAds: state.pageAds || {}, ads: state.ads || [] });
-    const dbSaveSettings = () => dbSet('settings', 'main', { clubLogo: state.clubLogo || '' });
+    const dbSaveSettings = () => dbSet('settings', 'main', { clubLogo: state.clubLogo || '', boardImage: state.boardImage || '' });
     const dbSaveActivity = (a, order) => dbSet('activities', a.id, { ...a, order: (order != null ? order : (a.order || Date.now())) });
     const dbSaveMatch = (m) => dbSet('matchday', m.id, { ...m });
 
@@ -4336,6 +4366,7 @@
       renderComplaints();
       renderAds();
       fillPageAdForm();
+      renderBoardAdmin();
       renderHeadAdAdmin();
       renderMemberAdmin();
       renderActAdmin();
@@ -4506,6 +4537,98 @@
       dbSaveSettings();
       renderClubLogo();
       toast('تمت استعادة الشعار الافتراضي');
+    });
+
+    /* ===== v40: صورة مجلس الإدارة ===== */
+    const BOARD_MAX_CHARS = 620000;   // ~450KB بعد فك الترميز — أمان تحت حد Firestore (ميجا للمستند)
+    let boardPending = '';            // معاينة مش محفوظة بعد
+
+    function boardCompress(file) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        const bail = () => { try { URL.revokeObjectURL(url); } catch (e) {} resolve(''); };
+        img.onload = () => {
+          try {
+            const tries = [
+              { side: 1920, q: 0.82 }, { side: 1800, q: 0.78 }, { side: 1600, q: 0.74 },
+              { side: 1400, q: 0.70 }, { side: 1200, q: 0.66 }, { side: 1000, q: 0.60 },
+            ];
+            let out = '';
+            for (let i = 0; i < tries.length; i++) {
+              const t = tries[i];
+              const scale = Math.min(1, t.side / Math.max(img.width, img.height));
+              const w = Math.max(1, Math.round(img.width * scale));
+              const h = Math.max(1, Math.round(img.height * scale));
+              const c = document.createElement('canvas');
+              c.width = w; c.height = h;
+              const ctx = c.getContext('2d');
+              ctx.fillStyle = '#07231A';
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              out = c.toDataURL('image/jpeg', t.q);
+              if (out.length <= BOARD_MAX_CHARS) break;
+            }
+            try { URL.revokeObjectURL(url); } catch (e) {}
+            resolve(out.length <= BOARD_MAX_CHARS ? out : '');
+          } catch (e) { bail(); }
+        };
+        img.onerror = bail;
+        img.src = url;
+      });
+    }
+
+    function renderBoardAdmin() {
+      const prev = $('board-preview');
+      if (!prev) return;
+      const custom = (typeof state.boardImage === 'string') ? state.boardImage.trim() : '';
+      const original = (typeof HEADER_IMAGE === 'string') ? HEADER_IMAGE.trim() : '';
+      prev.src = boardPending || custom || original;
+      const tag = $('board-prev-tag');
+      if (tag) tag.textContent = boardPending ? 'معاينة (مش محفوظة)' : (custom ? 'الصورة المرفوعة' : 'الأصلية');
+      const note = $('board-note');
+      if (note) {
+        if (boardPending) note.innerHTML = 'دي معاينة بس — اضغط «حفظ الصورة» عشان تظهر على الموقع.';
+        else if (custom) note.innerHTML = 'دي الصورة الظاهرة على الموقع دلوقتي. «استعادة الصورة الأصلية» بترجّع صورة المجلس المدمجة.';
+        else note.innerHTML = 'مفيش صورة مرفوعة — المعروض دلوقتي الصورة الأصلية المدمجة في الموقع.';
+      }
+    }
+
+    $('admin-board-input')?.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (!/^image\//.test(file.type || '')) { toast('اختار صورة (JPG أو PNG)'); e.target.value = ''; return; }
+      const data = await boardCompress(file);
+      if (!data) { toast('الصورة كبيرة أوي — جرب صورة أصغر'); e.target.value = ''; return; }
+      boardPending = data;
+      renderBoardAdmin();
+    });
+
+    $('admin-board-save')?.addEventListener('click', async () => {
+      if (!boardPending) { toast('اختار صورة الأول'); return; }
+      const btn = $('admin-board-save');
+      const oldTxt = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'جاري الحفظ…'; }
+      state.boardImage = boardPending;
+      saveState();
+      renderBanner();
+      const ok = await dbSaveSettings();
+      boardPending = '';
+      if (btn) { btn.disabled = false; btn.textContent = oldTxt; }
+      if ($('admin-board-input')) $('admin-board-input').value = '';
+      renderBoardAdmin();
+      toast(ok ? 'تم حفظ صورة مجلس الإدارة — ظاهرة على الموقع' : 'الصورة اتحفظت على جهازك بس — ' + fbErrText(dbLastError));
+    });
+
+    $('admin-board-reset')?.addEventListener('click', async () => {
+      boardPending = '';
+      state.boardImage = '';
+      saveState();
+      renderBanner();
+      const ok = await dbSaveSettings();
+      if ($('admin-board-input')) $('admin-board-input').value = '';
+      renderBoardAdmin();
+      toast(ok ? 'تمت استعادة صورة مجلس الإدارة الأصلية' : 'رجعت للأصلية على جهازك بس — ' + fbErrText(dbLastError));
     });
 
     $('admin-headad-form')?.addEventListener('submit', async (e) => {
@@ -4685,18 +4808,41 @@
     });
 
     /* ================= Header banner ================= */
+    /* v40: الصورة اللي بتتعرض = اللي رفعها الأدمن، و لو مفيش تبقى الصورة الأصلية المدمجة */
+    function boardImageSrc() {
+      const custom = (typeof state.boardImage === 'string') ? state.boardImage.trim() : '';
+      if (custom) return custom;
+      return (typeof HEADER_IMAGE === 'string') ? HEADER_IMAGE.trim() : '';
+    }
+
     function renderBanner() {
       const img = $('banner-img');
-      if (img) {
-        if (typeof HEADER_IMAGE === 'string' && HEADER_IMAGE.trim()) {
-          img.onerror = () => { img.onerror = null; img.style.display = 'none'; $('page-banner').classList.add('no-photo'); $('page-banner').classList.remove('has-photo'); };
-          img.onload = () => { $('page-banner').classList.remove('no-photo'); $('page-banner').classList.add('has-photo'); };
-          $('page-banner').classList.add('no-photo');
-          img.src = HEADER_IMAGE;
+      const banner = $('page-banner');
+      if (img && banner) {
+        const original = (typeof HEADER_IMAGE === 'string') ? HEADER_IMAGE.trim() : '';
+        const src = boardImageSrc();
+        const fail = () => {
+          img.onerror = null;
+          /* لو الصورة المرفوعة باظت: نرجّع الأصلية بدل ما البانر يختفي */
+          if (original && img.getAttribute('src') !== original) {
+            img.src = original;
+            return;
+          }
+          img.style.display = 'none';
+          banner.classList.add('no-photo');
+          banner.classList.remove('has-photo');
+        };
+        if (src) {
+          img.onerror = fail;
+          img.onload = () => { banner.classList.remove('no-photo'); banner.classList.add('has-photo'); };
+          banner.classList.add('no-photo');
+          img.style.display = '';
+          if (img.getAttribute('src') !== src) img.src = src;
+          else if (img.complete && img.naturalWidth) { banner.classList.remove('no-photo'); banner.classList.add('has-photo'); }
         } else {
           img.style.display = 'none';
-          $('page-banner').classList.add('no-photo');
-          $('page-banner').classList.remove('has-photo');
+          banner.classList.add('no-photo');
+          banner.classList.remove('has-photo');
         }
       }
       const title = (typeof HEADER_TITLE === 'string') ? HEADER_TITLE.trim() : '';
